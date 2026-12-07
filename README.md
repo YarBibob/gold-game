@@ -2,7 +2,7 @@
 
 Міні adventure/strategy гра про пошук золота на Godot 4.7.2. Ти — менеджер: відправляєш робітників на ділянки, читаєш карти, наймаєш бригаду, конкуруєш із суперниками й будуєш маєток.
 
-**Грати онлайн:** https://yarbibob.github.io/gold-game/gold/
+**Грати онлайн:** https://yarbibob.github.io/gold-game/docs/gold/
 
 **Усі міні-ігри:** https://yarbibob.github.io/gold-game/
 
