@@ -20,7 +20,7 @@ var log_lines: Array[String] = []
 var tut_closed := false
 var win_shown := false
 var save_t := AUTOSAVE_EVERY
-var settings := {"hints": true, "speed": 1}
+var settings := {"hints": true, "speed": 1, "lang": ""}
 var menu_layer: Control
 var menu_box: VBoxContainer
 var btn_relocate: Button
@@ -98,8 +98,14 @@ var ev_choices: VBoxContainer
 
 func _ready() -> void:
 	theme = _make_theme()
-	_build_ui()
 	_load_settings()
+	# На сайті мову ділять каталог ігор і сама гра (один домен, один localStorage).
+	var web_lang := _web_lang_get()
+	if web_lang in ["uk", "en"]:
+		settings["lang"] = web_lang
+	I18n.apply(str(settings["lang"]))
+	_build_ui()
+	_update_title()
 	var saved := GameState.load_from_disk()
 	if saved != null:
 		_use_state(saved)
@@ -345,6 +351,7 @@ func _build_ui() -> void:
 	# Журнал.
 	lbl_log = RichTextLabel.new()
 	lbl_log.bbcode_enabled = true
+	lbl_log.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	lbl_log.fit_content = true
 	lbl_log.scroll_active = false
 	lbl_log.custom_minimum_size = Vector2(0, 46)
@@ -547,7 +554,7 @@ func _build_keyboard() -> void:
 func _open_keyboard(start_text: String, on_done: Callable) -> void:
 	kb_text = start_text
 	kb_done = on_done
-	kb_mode = 0
+	kb_mode = 1 if I18n.lang == "en" else 0
 	kb_caps = start_text == ""
 	_fill_keyboard()
 	kb_layer.visible = true
@@ -651,7 +658,21 @@ func _show_menu(first := false) -> void:
 	menu_box.add_child(_button("Нова гра", _ask_new_game))
 	menu_box.add_child(_button("Налаштування", _show_settings))
 	menu_box.add_child(_button("Як грати", _show_help))
+	if OS.has_feature("web"):
+		menu_box.add_child(_button("До всіх ігор", _go_to_games))
 	menu_layer.visible = true
+
+
+## Веб-версія: зберегти гру й повернутись на сторінку з усіма іграми.
+func _go_to_games() -> void:
+	state.save_to_disk()
+	_save_settings()
+	# Браузер дописує збереження в IndexedDB між кадрами й не миттєво: чекаємо кілька
+	# кадрів (щоб запис точно стартував), а потім ще трохи (щоб закінчився).
+	for i in 8:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	JavaScriptBridge.eval("window.location.href = '../';")
 
 
 func _show_settings() -> void:
@@ -688,6 +709,24 @@ func _show_settings() -> void:
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.custom_minimum_size = Vector2(110, 0)
 		row.add_child(b)
+	var lrow := HBoxContainer.new()
+	lrow.add_theme_constant_override("separation", 8)
+	lrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	menu_box.add_child(lrow)
+	var ll := _label("Мова", 18, Color("c9b48f"))
+	ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lrow.add_child(ll)
+	for pair in [["uk", "Українська"], ["en", "English"]]:
+		var code: String = pair[0]
+		var lb := _button(pair[1], func(): _set_lang(code))
+		lb.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		if I18n.lang == code:
+			_gold_button(lb)
+		lb.size_flags_horizontal = Control.SIZE_FILL
+		lb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lb.custom_minimum_size = Vector2(150, 0)
+		lrow.add_child(lb)
 	var sep := Control.new()
 	sep.custom_minimum_size = Vector2(0, 12)
 	menu_box.add_child(sep)
@@ -696,6 +735,39 @@ func _show_settings() -> void:
 		new_game()
 		_show_menu(true)))
 	menu_box.add_child(_button("Назад", func(): _show_menu()))
+
+
+func _web_lang_get() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var v = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('mg_lang')||''}catch(e){return ''}})()")
+	return str(v) if v != null else ""
+
+
+func _web_lang_set(code: String) -> void:
+	if OS.has_feature("web") and code in ["uk", "en"]:
+		JavaScriptBridge.eval("try{localStorage.setItem('mg_lang','%s')}catch(e){}" % code)
+
+
+func _update_title() -> void:
+	DisplayServer.window_set_title(tr("Пошук золота"))
+
+
+func _set_lang(code: String) -> void:
+	settings["lang"] = I18n.apply(code)
+	_web_lang_set(str(settings["lang"]))
+	_update_title()
+	_save_settings()
+	brigade_sig = ""
+	guide_sig = ""
+	home_sig = ""
+	_render_log()
+	for v in [map_view, camp_view, home_view, globe, big_view]:
+		if v != null:
+			v.queue_redraw()
+	_dirty = true
+	_refresh()
+	_show_settings()
 
 
 func _show_help() -> void:
@@ -998,9 +1070,13 @@ func _log(text: String) -> void:
 	log_lines.push_front(text)
 	if log_lines.size() > 2:
 		log_lines.resize(2)
+	_render_log()
+
+
+func _render_log() -> void:
 	var out := ""
 	for i in log_lines.size():
-		out += "[color=#%s]• %s[/color]\n" % ["f5e6c8" if i == 0 else "8f7f68", log_lines[i]]
+		out += "[color=#%s]• %s[/color]\n" % ["f5e6c8" if i == 0 else "8f7f68", tr(log_lines[i])]
 	lbl_log.text = out.strip_edges()
 
 

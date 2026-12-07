@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Міні-ігри · Yaroslav Boichuk</title>
+<title data-i18n="title">Міні-ігри · Yaroslav Boichuk</title>
 <meta name="description" content="Колекція браузерних міні-ігор Ярослава Бойчука. Грай прямо в браузері — на телефоні чи комп'ютері.">
 <meta property="og:title" content="Міні-ігри · Yaroslav Boichuk">
 <meta property="og:description" content="Браузерні міні-ігри: стратегії, головоломки й експерименти.">
@@ -89,6 +89,17 @@
     display: grid; place-items: center; font-size: 28px; margin-bottom: 14px; color: var(--line);
   }
   .soon h2 { font-size: 18px; color: var(--text); margin-bottom: 4px; }
+  .lang {
+    position: absolute; top: 18px; right: 20px; display: flex; gap: 4px;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+  }
+  .lang button {
+    background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--gold); color: #2a1c0c; }
+  .lang button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  header { position: relative; }
   footer {
     margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
     color: var(--muted); font-size: 14px;
@@ -100,16 +111,20 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="lang" role="group" aria-label="Language / Мова">
+    <button type="button" data-lang="uk" aria-pressed="true">UA</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
   <header>
     <div class="eyebrow">Yaroslav Boichuk · Games</div>
-    <h1>Міні-ігри</h1>
-    <p class="lead">Маленькі ігри, які я роблю для себе й для експериментів. Усе працює прямо в браузері — на телефоні чи комп'ютері, нічого не треба встановлювати.</p>
+    <h1 data-i18n="h1">Міні-ігри</h1>
+    <p class="lead" data-i18n="lead">Маленькі ігри, які я роблю для себе й для експериментів. Усе працює прямо в браузері — на телефоні чи комп'ютері, нічого не треба встановлювати.</p>
   </header>
 
   <main class="grid">
-    <a class="card" href="gold/" aria-label="Грати в «Пошук золота»">
+    <a class="card" href="gold/" data-i18n-aria="aria_gold" aria-label="Грати в «Пошук золота»">
       <div class="cover">
-        <img src="img/gold-cover.jpg" alt="Табір золотошукачів біля річки в горах">
+        <img src="img/gold-cover.jpg" data-i18n-alt="alt" alt="Табір золотошукачів біля річки в горах">
         <span class="badge">
           <svg viewBox="0 0 24 24" fill="#478cbf" aria-hidden="true"><path d="M12 2c-1.6 0-3.2.4-4.6 1l.4 2.3c-.9.5-1.7 1.1-2.4 1.8L3.3 6.3C2.4 7.6 1.8 9 1.6 10.6l2.2.9c0 .8.1 1.6.3 2.4l-2 1.2c.5 1.5 1.3 2.8 2.4 3.9l1.9-1.4c.7.5 1.4.9 2.2 1.2l-.2 2.3C9.5 21.5 10.7 22 12 22s2.5-.5 3.6-.9l-.2-2.3c.8-.3 1.5-.7 2.2-1.2l1.9 1.4c1.1-1.1 1.9-2.4 2.4-3.9l-2-1.2c.2-.8.3-1.6.3-2.4l2.2-.9c-.2-1.6-.8-3-1.7-4.3l-2.1.8c-.7-.7-1.5-1.3-2.4-1.8l.4-2.3C15.2 2.4 13.6 2 12 2zm-3.5 9a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
           Godot 4
@@ -117,32 +132,77 @@
         <span class="num">#1</span>
       </div>
       <div class="body">
-        <h2>Пошук золота</h2>
-        <p>Ти — менеджер золотих копалень. Відправляй робітників на ділянки, читай старі карти, наймай бригаду, обганяй суперників і будуй власний маєток.</p>
+        <h2 data-i18n="g_title">Пошук золота</h2>
+        <p data-i18n="g_desc">Ти — менеджер золотих копалень. Відправляй робітників на ділянки, читай старі карти, наймай бригаду, обганяй суперників і будуй власний маєток.</p>
         <div class="tags">
-          <span class="tag">Стратегія</span>
-          <span class="tag">Менеджмент</span>
-          <span class="tag">Під телефон</span>
+          <span class="tag" data-i18n="t1">Стратегія</span>
+          <span class="tag" data-i18n="t2">Менеджмент</span>
+          <span class="tag" data-i18n="t3">Під телефон</span>
           <span class="tag">GDScript</span>
         </div>
-        <span class="play">Грати ▸</span>
+        <span class="play" data-i18n="play">Грати ▸</span>
       </div>
     </a>
 
     <div class="card soon" aria-hidden="true">
       <div class="plus">+</div>
-      <h2>Наступна гра</h2>
-      <p>Скоро тут з'явиться ще одна.</p>
+      <h2 data-i18n="next_t">Наступна гра</h2>
+      <p data-i18n="next_d">Скоро тут з'явиться ще одна.</p>
     </div>
   </main>
 
   <footer>
     <span>© 2026 Yaroslav Boichuk</span>
     <span>
-      <a href="https://github.com/YarBibob/gold-game">Код на GitHub</a> ·
+      <a href="https://github.com/YarBibob/gold-game" data-i18n="code">Код на GitHub</a> ·
       <a href="https://www.linkedin.com/in/yaroslavboichuk">LinkedIn</a>
     </span>
   </footer>
 </div>
+<script>
+(function () {
+  var T = {
+    en: {
+      title: "Mini-games · Yaroslav Boichuk",
+      h1: "Mini-games",
+      lead: "Small games I make for myself and for experiments. Everything runs right in the browser — on a phone or a computer, nothing to install.",
+      aria_gold: "Play Gold Rush",
+      g_title: "Gold Rush",
+      g_desc: "You're the manager of a gold mining camp. Send workers to claims, read old maps, hire a crew, outrun your rivals and build your own estate.",
+      t1: "Strategy", t2: "Management", t3: "Mobile-friendly",
+      play: "Play ▸",
+      next_t: "Next game", next_d: "Another one is coming soon.",
+      code: "Code on GitHub",
+      alt: "A prospectors' camp by a river in the mountains"
+    }
+  };
+  var uk = {};
+  document.querySelectorAll("[data-i18n]").forEach(function (el) { uk[el.dataset.i18n] = el.textContent; });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { uk[el.dataset.i18nAria] = el.getAttribute("aria-label"); });
+  document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { uk[el.dataset.i18nAlt] = el.getAttribute("alt"); });
+  T.uk = uk;
+
+  function stored() { try { return localStorage.getItem("mg_lang"); } catch (e) { return null; } }
+  function save(l) { try { localStorage.setItem("mg_lang", l); } catch (e) {} }
+  function detect() {
+    var s = stored();
+    if (s === "uk" || s === "en") return s;
+    var n = (navigator.language || "en").toLowerCase().slice(0, 2);
+    return ["uk", "ru", "be"].indexOf(n) >= 0 ? "uk" : "en";
+  }
+  function apply(l) {
+    var d = T[l];
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = d[el.dataset.i18n]; });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", d[el.dataset.i18nAria]); });
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { el.setAttribute("alt", d[el.dataset.i18nAlt]); });
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.addEventListener("click", function () { save(b.dataset.lang); apply(b.dataset.lang); });
+  });
+  apply(detect());
+})();
+</script>
 </body>
 </html>

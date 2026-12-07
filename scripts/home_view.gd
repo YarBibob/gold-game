@@ -47,7 +47,7 @@ func _draw() -> void:
 
 	if not state.home_chosen():
 		var font := get_theme_default_font()
-		draw_string(font, Vector2(w * 0.1, h * 0.55), "Обери країну на глобусі", HORIZONTAL_ALIGNMENT_CENTER, w * 0.8, 22, Color("2b1f14"))
+		draw_string(font, Vector2(w * 0.1, h * 0.55), tr("Обери країну на глобусі"), HORIZONTAL_ALIGNMENT_CENTER, w * 0.8, 22, Color("2b1f14"))
 		return
 
 	if state.has_item("pond"):
@@ -227,7 +227,7 @@ func _draw_garden(c: Vector2, gw: float, gh: float) -> void:
 
 func _draw_sign(c: Vector2, w: float) -> void:
 	var font := get_theme_default_font()
-	var text: String = state.city_name if state.city_name != "" else "Моє місто"
+	var text: String = state.city_name if state.city_name != "" else tr("Моє місто")
 	var box := Rect2(c.x - w * 0.5, c.y - 46, w, 34)
 	draw_rect(box, Color("6b4423"))
 	draw_rect(box.grow(-4), Color("8a5a33"))

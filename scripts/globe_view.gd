@@ -234,7 +234,7 @@ func _draw() -> void:
 
 	# Країна, на яку впав вибір — підпис.
 	if sel != "":
-		var nm := WorldData.name_of(sel)
+		var nm := tr(WorldData.name_of(sel))
 		var ctr := WorldData.center_of(sel)
 		var pr := project(ctr.x, ctr.y)
 		if pr["front"] and nm != "":

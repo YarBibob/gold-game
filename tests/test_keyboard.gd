@@ -29,6 +29,7 @@ func _run() -> void:
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	main.menu_layer.visible = false
+	I18n.apply("uk")
 	await process_frame
 	await process_frame
 	main._show_page(4)
@@ -56,5 +57,11 @@ func _run() -> void:
 	check(not main.kb_layer.visible, "клавіатура закрилась")
 	check(main.state.city_name == "Київ", "назву збережено: «%s»" % main.state.city_name)
 	check(main.city_btn.text == "Київ", "кнопка показує назву")
+	# Англійська: клавіатура відкривається одразу латиницею.
+	I18n.apply("en")
+	main.city_btn.emit_signal("pressed")
+	await process_frame
+	check(_key(main, "q") != null, "англ.: клавіатура одразу латиницею")
+	await _tap(main, "Готово")
 	print("ПОМИЛОК: %d" % fails)
 	quit(1 if fails > 0 else 0)

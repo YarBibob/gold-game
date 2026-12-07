@@ -194,7 +194,7 @@ func _draw() -> void:
 			continue
 		var c := to_screen(l["pos"]) + Vector2(0, 0.045 * k)
 		var fs := 15
-		var tw := font.get_string_size(l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var tw := font.get_string_size(tr(l["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var box := Rect2(c - Vector2(tw / 2 + 6, 15), Vector2(tw + 12, 21))
 		for tries in 4:
 			var hit := false
@@ -207,9 +207,9 @@ func _draw() -> void:
 		box.position.x = clampf(box.position.x, o.x + 2, o.x + GameState.WORLD.x * k - box.size.x - 2)
 		used.append(box)
 		draw_rect(box, Color(0.95, 0.9, 0.78, 0.8))
-		draw_string(font, box.position + Vector2(6, 15), l["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
+		draw_string(font, box.position + Vector2(6, 15), tr(l["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
 	var tc := to_screen(GameState.CAMP) + Vector2(0, 0.06 * k)
-	draw_string(font, tc - Vector2(28, 0), "Табір", HORIZONTAL_ALIGNMENT_CENTER, 56, 16, INK)
+	draw_string(font, tc - Vector2(28, 0), tr("Табір"), HORIZONTAL_ALIGNMENT_CENTER, 56, 16, INK)
 
 	# Вибране місце.
 	if selected.x >= 0:
@@ -226,7 +226,7 @@ func _draw() -> void:
 	draw_circle(cc, 22, Color(0.95, 0.9, 0.78, 0.85))
 	draw_colored_polygon(PackedVector2Array([cc + Vector2(0, -17), cc + Vector2(5, 0), cc + Vector2(-5, 0)]), Color("c0392b"))
 	draw_colored_polygon(PackedVector2Array([cc + Vector2(0, 17), cc + Vector2(5, 0), cc + Vector2(-5, 0)]), INK)
-	draw_string(font, cc + Vector2(-8, -24), "Пн", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("f3e6cc"))
+	draw_string(font, cc + Vector2(-8, -24), tr("Пн"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("f3e6cc"))
 
 
 func _draw_flow(rp: PackedVector2Array) -> void:
