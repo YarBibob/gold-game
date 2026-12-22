@@ -55,6 +55,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-height:480px){#map{width:70px;height:70px}#stick{bottom:14px}#pads{bottom:12px}}
 body:not(.touch) #stick,body:not(.touch) #pads{display:none}
 #act{white-space:nowrap}
+kbd{font:700 13px/1 Rubik,system-ui,sans-serif;background:var(--bone);color:var(--dark);padding:4px 6px;box-shadow:0 2px 0 #8c7f60;text-shadow:none;white-space:nowrap}
+#hot em{display:none;font-style:normal;font-size:13px;line-height:1}
+body:not(.touch) #left{width:330px}
+body:not(.touch) #hot button,body:not(.touch) #hot div{width:78px;height:74px}
+body:not(.touch) #hot img{left:20px;top:12px}
+body:not(.touch) #act{bottom:max(17%,122px)}body:not(.touch) #log{bottom:max(27%,182px)}
+body:not(.touch) #hot span{top:14px;bottom:auto;right:7px;font-size:17px}
+body:not(.touch) #hot em{display:block;position:absolute;left:0;right:0;bottom:8px;text-align:center}
+#hot kbd{position:absolute;left:-3px;top:-6px}
+body:not(.touch) #bBag{top:180px}
+#help{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 12px}
+#help button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 9px;background:#1d1a14d9;border:2px solid #0007;font-size:14px;font-weight:500}
+#help button:hover{background:#4a4130}
+.touch #help,.touch kbd{display:none}
 @media(orientation:portrait){.touch #act{bottom:210px}.touch #log{bottom:270px}}
 </style>
 <div id="hud" hidden>
@@ -68,7 +82,8 @@ body:not(.touch) #stick,body:not(.touch) #pads{display:none}
  <div id="storm" hidden></div>
  <div id="log" aria-live="polite"></div>
  <button id="act" hidden></button>
- <button id="bBag">Рюкзак</button>
+ <button id="bBag">Рюкзак <kbd>I</kbd></button>
+ <div id="help"></div>
  <div id="stick"><div id="knob"></div></div>
  <div id="pads"><button id="bNut">Гайка</button><button id="bKnife">Ніж</button><button id="bFire">Вогонь</button></div>
 </div>
@@ -385,9 +400,9 @@ function act(){if(!run||!near)return;if(near.trader)return talk('hi');const c=cr
 
 /* ---------- input ---------- */
 let touch=matchMedia('(pointer:coarse)').matches;const keys={},mouse={x:0,z:0,sx:0,sy:0,on:false,down:false},joy={x:0,y:0,id:null};
-const setTouch=v=>{touch=v;document.body.classList.toggle('touch',v);$('keys').innerHTML=v?'<b>Лівий джойстик</b>: іти, до краю: бігти. <b>Гайка</b> розряджає аномалію на 6 секунд, тоді забирай артефакт. <b>Вогонь</b> і <b>Ніж</b> самі наводяться на найближчого. Щоб полікуватися чи поїсти, торкни значок угорі, а мапа відкриється, якщо торкнути її.':'<b>WASD</b> іти, <b>Shift</b> бігти, <b>миша</b> цілитись і стріляти, <b>Пробіл</b> ніж, <b>Q</b> гайка (розряджає аномалію на 6 секунд, тоді забирай артефакт), <b>E</b> обшукати або говорити, <b>I</b> рюкзак, <b>M</b> мапа, <b>1</b> аптечка, <b>2</b> консерва, <b>Esc</b> пауза.'};setTouch(touch);
+const setTouch=v=>{touch=v;document.body.classList.toggle('touch',v);$('keys').innerHTML=v?'<b>Лівий джойстик</b>: іти, до краю: бігти. <b>Гайка</b> розряджає аномалію на 6 секунд, тоді забирай артефакт. <b>Вогонь</b> і <b>Ніж</b> самі наводяться на найближчого. Щоб полікуватися чи поїсти, торкни значок угорі, а мапа відкриється, якщо торкнути її.':'<b>WASD</b> іти, <b>Shift</b> бігти, <b>миша</b> цілитись і стріляти, <b>Пробіл</b> ніж, <b>Q</b> гайка (розряджає аномалію на 6 секунд, тоді забирай артефакт), <b>E</b> обшукати або говорити, <b>H</b> підказки, <b>I</b> рюкзак, <b>M</b> мапа, <b>1</b> аптечка, <b>2</b> консерва, <b>Esc</b> пауза.'};setTouch(touch);
 addEventListener('pointerdown',e=>{if((e.pointerType=='touch')!=touch)setTouch(e.pointerType=='touch')},true);
-addEventListener('keydown',e=>{if(e.target.id=='code'&&e.code!='Escape')return;if(e.code=='Escape'&&S){view?closeP():run&&pause();return}if(view&&!e.repeat&&(e.code=='KeyI'||e.code=='KeyM')&&(view=='bag'||view=='map')){closeP();return}if(!run)return;if(/^(Arrow|Space|Tab)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=1;({Space:knife,KeyF:knife,KeyQ:nut,KeyE:act,KeyI:()=>openP('bag'),Tab:()=>openP('bag'),KeyM:()=>openP('map'),Digit1:()=>use('med'),Digit2:()=>use('can')})[e.code]?.()});
+addEventListener('keydown',e=>{if(e.target.id=='code'&&e.code!='Escape')return;if(e.code=='Escape'&&S){view?closeP():run&&pause();return}if(view&&!e.repeat&&(e.code=='KeyI'||e.code=='KeyM')&&(view=='bag'||view=='map')){closeP();return}if(!run)return;if(/^(Arrow|Space|Tab)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=1;({Space:knife,KeyF:knife,KeyQ:nut,KeyE:act,KeyI:()=>openP('bag'),Tab:()=>openP('bag'),KeyM:()=>openP('map'),KeyH:()=>help(),Digit1:()=>use('med'),Digit2:()=>use('can')})[e.code]?.()});
 addEventListener('keyup',e=>keys[e.code]=0);
 const release=()=>{for(const k in keys)keys[k]=0;mouse.down=false;joy.x=joy.y=0;joy.id=null;$('knob').style.transform='';hold=null};
 addEventListener('blur',release);document.addEventListener('visibilitychange',()=>document.hidden&&run&&pause());addEventListener('pagehide',()=>save());addEventListener('contextmenu',e=>e.target.id!='code'&&e.preventDefault());
@@ -409,13 +424,17 @@ jacket:'.oo..oo./oooooooo/oobbbboo/ookyykoo/.oobboo./.ookkoo./.oobboo./.oo..oo.'
 claw:'......w./.....ww./....www./...wwws./..wwws../.wwss.../.oo...../oo......',watch:'..bbb.../..bbb.../.yyyyy../.ywkwy../.ywkky../.yyyyy../..bbb.../..bbb...',parts:'.r....l./.r....l./mmmmmmmm/mkkmmyym/mkkmmyym/mmmmmmmm/.s.ss.s./.s.ss.s.',radio:'k......./k......./kkkkkk../kggggk../kssssk../krkykk../kkkkkk../kkkkkk..',journal:'.rrrrrr./.rwwwwr./.rwkkwr./.rwwwwr./.rwkkwr./.rwwwwr./.rrrrrr./..ssss..',pass:'......../yyyyyyyy/ywwwwwwy/ywrrkkwy/ywrrwwwy/ywwwkkwy/yyyyyyyy/........'};
 const SH=['...3..../..331.../.331133./3311213./.3112213/.311113./..3333../...3....','..33..../.3113.../.3121333/3311112./.312213./.331133./...333../........','...33.../.3.13.3./.311113./33122133/.312213./.311113./.3.33.3./...33...'];
 for(const k in I){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d'),o=I[k];(PIX[k]||SH[ARTS.indexOf(o)%3]).split('/').forEach((l,y)=>[...l].forEach((q,x)=>{const f=o.c&&q>0?o.c[q-1]:PC[q];if(f){g.fillStyle=f;g.fillRect(x,y,1,1)}}));o.img=c.toDataURL()}
-const HOT=['med','can','ammo','nut'],cnt={};HOT.forEach((k,i)=>{const b=document.createElement(i<2?'button':'div');b.title=I[k].n;b.setAttribute('aria-label',I[k].n);const c=new Image();c.src=I[k].img;c.alt='';cnt[k]=document.createElement('span');b.append(c,cnt[k]);b.im=c;cnt[k].b=b;if(i<2)b.onclick=()=>{b.k&&use(b.k);b.blur()};$('hot').append(b)});
+const HOT=['med','can','ammo','nut'],cnt={};HOT.forEach((k,i)=>{const b=document.createElement(i<2?'button':'div');b.title=I[k].n;b.setAttribute('aria-label',I[k].n);const c=new Image();c.src=I[k].img;c.alt='';cnt[k]=document.createElement('span');const em=document.createElement('em');em.textContent=['Аптечка','Їжа','Набої','Гайки'][i];b.append(c,cnt[k],em);if(i!=2){const q=document.createElement('kbd');q.textContent=i<2?i+1:'Q';b.append(q)}b.im=c;cnt[k].b=b;if(i<2)b.onclick=()=>{b.k&&use(b.k);b.blur()};else b.style.pointerEvents='auto',b.onclick=()=>say(I[b.k].n+': '+I[b.k].d);$('hot').append(b)});
+// control hints for a keyboard: each one shows its key and also works by click
+let helpOn=true;const HELP=[['W A S D','Іти'],['Shift','Бігти'],['Клік миші','Стріляти',()=>shoot()],['Пробіл','Ніж',()=>knife()],['Q','Кинути гайку',()=>nut()],['E','Говорити, обшукати',()=>act()],['M','Мапа',()=>openP('map')],['Esc','Пауза',()=>pause()],['H','Сховати',()=>help()]];
+function help(v=!helpOn){helpOn=v;try{localStorage.setItem('tykha-zona-help',v?1:0)}catch(e){}$('help').replaceChildren(...(v?HELP:[['H','Керування',()=>help()]]).map(([k,t,f])=>{const b=document.createElement('button'),q=document.createElement('kbd');q.textContent=k;b.append(q,t);b.onclick=()=>{b.blur();f?f():say(t+': '+k)};return b}))}
+{let v=true;try{v=localStorage.getItem('tykha-zona-help')!=='0'}catch(e){}help(v)}
 const mc=$('map').getContext('2d'),base=document.createElement('canvas');base.width=base.height=N;{const g=base.getContext('2d');g.drawImage(gc,0,0,N,N);houses.forEach((h,i)=>{g.fillStyle=i==10?'#e8dcc0':'#2c261d';g.fillRect(h.x,h.z,h.w,h.d)})}
 const QM=()=>S.qd?CAMP:S.q==2?{x:109,z:109}:S.q==3?{x:96,z:21}:null;
 function marks(g,k,ox,oz){const dot=(x,z,s,c)=>{g.fillStyle=c;g.fillRect(Math.round((x-ox)*k-s/2),Math.round((z-oz)*k-s/2),s,s)},u=k>2?3:1;dot(CAMP.x,CAMP.z,4*u,'#ff8a3a');
  anoms.forEach((a,i)=>{if(a.seen)dot(a.x,a.z,3*u,S.arts[i]?'#e29bff':'#4d3a5c');else if(S.eq.det&&S.arts[i]&&dist(a,S)<26)dot(a.x,a.z,2*u,'#fff36a')});const q=QM();if(q){const x=clamp(q.x,ox+2,ox+g.canvas.width/k-2),z=clamp(q.z,oz+2,oz+g.canvas.height/k-2);dot(x,z,5*u,'#1d1a14');dot(x,z,3*u,'#ffd23a')}dot(S.x,S.z,3*u,'#fff')}
 let hudT=0;function hud(){for(const[k,v]of[['hp',S.hp],['food',S.food],['sta',S.sta]])$(k).style.width=v+'%';
- const slot=(h,k)=>{const b=cnt[h].b;if(b.k!=k){b.k=k;b.im.src=I[k].img}cnt[h].textContent=has(k)};slot('med',has('med')||!has('band')?'med':'band');slot('can',has('can')||!has('bread')?'can':'bread');slot('ammo',GUN[S.eq.gun]?.a||'ammo');slot('nut','nut');
+ const slot=(h,k)=>{const b=cnt[h].b;if(b.k!=k){b.k=k;b.title=I[k].n+'. '+I[k].d;b.im.src=I[k].img}cnt[h].textContent=has(k)};slot('med',has('med')||!has('band')?'med':'band');slot('can',has('can')||!has('bread')?'can':'bread');slot('ammo',GUN[S.eq.gun]?.a||'ammo');slot('nut','nut');
  const h=hour();$('clock').textContent=String(h|0).padStart(2,0)+':'+String((h%1*6|0)*10).padStart(2,0);$('goal').textContent=S.money+' купонів';$('bBag').style.color=load()>cap()?'#ff9a7a':'';
  const ox=clamp(S.x-26,0,N-52)|0,oz=clamp(S.z-26,0,N-52)|0;mc.drawImage(base,-ox,-oz);marks(mc,1,ox,oz);
  const s=$('storm');if(S.storm<25){s.hidden=false;s.textContent=S.storm>0?'Викид через '+Math.ceil(S.storm)+' с. '+(sheltered()?'Ти під дахом':'Біжи під дах!'):sheltered()?'Викид! Не виходь':'Викид! Під дах!'}else s.hidden=true;
