@@ -6,6 +6,8 @@
 
 **Усі міні-ігри:** https://yarbibob.github.io/gold-game/
 
+**Друга гра, «Тиха Зона»:** https://yarbibob.github.io/gold-game/docs/zone/ (воксельний виживач на Three.js, код у `docs/zone/`, збірка не потрібна)
+
 ## Можливості
 - Дві мови: українська й англійська (перемикач у «Налаштуваннях» гри та на сторінці каталогу)
 - Прогрес зберігається в браузері (IndexedDB), кнопка «До всіх ігор» повертає в каталог
@@ -15,7 +17,7 @@
 - `scripts/`, `scenes/`, `data/` — код і дані гри (відкривається в Godot 4.7.2)
 - `data/en.json` — англійський переклад, `scripts/i18n.gd` — підміна текстів на льоту
 - `tests/` — headless-тести (`Godot --headless -s tests/test_sim.gd --path .`)
-- `docs/` — сайт міні-ігор для GitHub Pages: `docs/index.html` — каталог, `docs/gold/` — веб-збірка цієї гри
+- `docs/` — сайт міні-ігор для GitHub Pages: `docs/index.html` — каталог, `docs/gold/` — веб-збірка цієї гри, `docs/zone/` — «Тиха Зона»
 
 ## Оновити сайт
 1. У Godot: Project → Export → Web → експорт у `docs/gold/index.html` (вже налаштовано в пресеті)
