@@ -52,7 +52,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 </svg></div></header>
 <nav><div class="in"><button data-t="wish">Мій вішлист</button><button data-t="key">Маю ключ</button><button data-t="host" id="tabhost">Організатор</button></div></nav>
 <main class="in">
-<section id="v-none" hidden><h2>Потрібне посилання</h2><p>Відкрий сторінку за посиланням, яке надіслав організатор. У ньому захована ваша гра.</p><p>Збираєш друзів сам? Перейди на вкладку «Організатор».</p></section>
+<section id="v-none" hidden><h2>Потрібне посилання</h2><p>Відкрий сторінку за посиланням, яке надіслав організатор. У ньому захована ваша гра.</p></section>
 
 <section id="v-wish" hidden>
 <form id="auth"><h2 id="ah">Створи свою кишеню</h2><p id="ap">У ній зберігається твій вішлист. Зайти можна з будь-якого телефону.</p>
@@ -76,7 +76,8 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div class="row"><button id="open">Відкрити</button><button class="alt" id="mine" hidden>Показати мою людину</button></div><p class="hint">Увійди у свою кишеню на вкладці «Мій вішлист», і ключ запам’ятається для всіх твоїх пристроїв.</p><p id="kmsg" class="msg" role="status"></p></div><div id="res"></div></section>
 
 <section id="v-host" hidden>
-<div id="h-new"><h2>Нова гра</h2><p id="ready" hidden>Базу вже підключено. Відкрий це посилання в тому браузері, з якого керуватимеш грою, і створи її.</p><div id="setup"><p>Один раз підключи безкоштовну базу Firebase, у яку друзі надсилатимуть заявки.</p>
+<div id="h-bar" class="p" hidden><span id="hacc"></span><button id="hout">Вийти</button></div>
+<div id="h-new"><h2>Кабінет організатора</h2><p id="ready" hidden>Звідси ти збираєш заявки, жеребкуєш і роздаєш ключі.</p><div id="setup"><p>Один раз підключи безкоштовну базу Firebase, у яку друзі надсилатимуть заявки.</p>
 <ol><li>Відкрий <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, увійди через Google і створи проєкт. Analytics не потрібна.</li>
 <li>У меню відкрий <b>Databases &amp; Storage</b>, далі <b>Realtime Database</b>, натисни <b>Create Database</b>, вибери регіон і <b>locked mode</b>.</li>
 <li>На вкладці <b>Rules</b> заміни весь текст цими правилами й натисни <b>Publish</b>.<pre id="rules">{
@@ -110,8 +111,12 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 }</pre><button class="alt" id="crules">Скопіювати правила</button></li>
 <li>На вкладці <b>Data</b> скопіюй адресу бази й встав її сюди.</li></ol>
 <label>Адреса бази<input id="dburl" inputmode="url" autocomplete="off" placeholder="https://назва-default-rtdb.firebaseio.com"></label></div>
-<div class="row"><button id="create">Створити гру</button></div>
-<details><summary>Відновити гру з резервної копії</summary><textarea id="bk" rows="3" aria-label="Резервна копія"></textarea><div class="row"><button class="alt" id="restore">Відновити</button></div></details></div>
+</div>
+<form id="hauth"><h3 id="hah">Створи акаунт організатора</h3><p class="hint" id="hahint">Код від 8 знаків. Запиши його: відновити код організатора неможливо.</p>
+<label>Логін<input id="hlogin" name="username" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>Код<input id="hpin" name="password" maxlength="60" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label>
+<div class="row"><button id="hgo">Створити акаунт і гру</button><button class="alt" type="button" id="hswap">Уже маю акаунт</button></div><p id="hamsg" class="msg" role="status"></p></form>
+<div id="h-rest"><details><summary>Відновити гру з резервної копії</summary><textarea id="bk" rows="3" aria-label="Резервна копія"></textarea><div class="row"><button class="alt" id="restore">Відновити</button></div></details></div>
 <div id="h-collect" hidden><h2>Збираю заявки</h2><div class="row"><button id="invite">Скопіювати запрошення</button><button class="alt" id="refresh">Оновити</button></div>
 <h3 id="count"></h3><div id="people"></div>
 <div class="three"><label>Скільки нас<input id="total" type="number" min="3" max="50" inputmode="numeric"></label><label>Бюджет<input id="budget" maxlength="30" placeholder="напр. до $30"></label><label>Коли даруємо<input id="when" maxlength="30" placeholder="напр. 31 грудня"></label></div>
@@ -121,7 +126,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div class="row"><button class="alt" id="again">Жеребкувати заново</button></div></div>
 <details id="rbox" hidden><summary>Хтось забув код від кишені</summary><p class="hint">Старий код перестане діяти, а вішлист залишиться. Людина побачить у кишені, що код скинуто.</p><label>Чия кишеня<select id="rwho"></select></label><div class="row"><button class="alt" id="reset">Видати новий код</button></div><p id="rmsg" class="msg" role="status"></p></details>
 <p id="hmsg" class="msg" role="status"></p>
-<div id="h-foot" hidden><details><summary>Резервна копія і нова гра</summary><p class="hint">Гра керується лише з цього браузера. Копія дозволить перенести її на інший пристрій. Нікому її не надсилай.</p><div class="row"><button class="alt" id="backup">Скопіювати резервну копію</button><button class="alt" id="wipe">Почати нову гру</button></div></details></div></section>
+<div id="h-foot" hidden><details><summary>Код, резервна копія і нова гра</summary><div id="hrep"><label>Новий код організатора<input id="hpin2" maxlength="60" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label><div class="row"><button class="alt" id="hrepin">Зберегти новий код</button></div></div><p class="hint">Резервна копія врятує гру, якщо забудеш код. Нікому її не надсилай.</p><div class="row"><button class="alt" id="backup">Скопіювати резервну копію</button><button class="alt" id="wipe">Почати нову гру</button></div></details></div></section>
 <div id="manual" hidden><label>Скопіюй цей текст<textarea id="mtext" rows="6" readonly></textarea></label></div>
 </main>
 <script type="module">
@@ -162,7 +167,7 @@ async function kdf(text,g){const k=await C.importKey('raw',te.encode(text),'PBKD
 let H=load('host',null),G=load('game',null),tab='wish',info={};
 const base=location.origin+location.pathname;
 function route(){const m=location.hash.match(/^#([gk])\/([^/]+)\/([\w-]{20})$/);if(m&&HOST.test(m[2])){G={db:m[2],id:m[3]};store('game',G);tab=m[1]==='k'?'key':'wish'}else{const h=location.hash.match(/^#host(?:\/([^/]+))?$/);if(h||(H&&!G))tab='host';const ok=!!h?.[1]&&HOST.test(h[1]);if(ok)$('dburl').value=h[1];$('ready').hidden=!ok;$('setup').hidden=ok}}
-function show(){$('tabhost').hidden=!!G&&!(H&&H.id===G.id)&&tab!=='host';
+function show(){$('tabhost').hidden=!(H&&(!G||H.id===G.id))&&tab!=='host';
   for(const t of['wish','key','host'])$('v-'+t).hidden=t!==tab||(t!=='host'&&!G);$('v-none').hidden=tab==='host'||!!G;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('manual').hidden=true}
 document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;show();if(t==='host'&&H)sync()}};
@@ -240,9 +245,37 @@ $('open').onclick=()=>openKey($('open'),$('key').value);$('mine').onclick=()=>op
 $('key').onkeydown=e=>{if(e.key==='Enter')$('open').click()};
 
 // --- організатор. H: {db,id,jwk,total,b,w,ban,gone,keys} ---
-const saveH=()=>store('host',H);let P=[];
+// Кабінет: стан гри зашифровано логіном і кодом організатора й синхронізовано між його пристроями.
+let P=[],HA=load('hacc',null),last='',ht=0,hchain=Promise.resolve(),hmode='new';
+const body=h=>JSON.stringify({...h,ts:0}),OG=db=>({db,id:'organizers'});last=H?body(H):'';
+const hput=(a=HA)=>hchain=hchain.catch(()=>{}).then(async()=>api(OG(a.db),a.path+'/d','PUT',await seal(un(a.raw),H)));
+const hflush=async()=>{clearTimeout(ht);ht=0;if(HA&&H)await hput()};
+function saveH(){const j=H?body(H):'';if(H&&j!==last){H.ts=Date.now();if(HA){clearTimeout(ht);ht=setTimeout(()=>{ht=0;hput().catch(()=>{})},800)}}last=j;store('host',H)}
+async function hpull(){if(!HA)return;const a=HA,x=await api(OG(a.db),a.path+'/d');if(a!==HA)return;if(!x){hdrop();throw Error('Код організатора змінено на іншому пристрої. Увійди ще раз.')}
+  const h=await unseal(un(a.raw),x);if(!H||(h.ts||0)>(H.ts||0)){H=h;last=body(H);store('host',H);enter()}else if((h.ts||0)<(H.ts||0))await hflush()}
+function hdrop(){clearTimeout(ht);ht=0;H=HA=null;P=[];last='';for(const k of['host','hacc'])try{localStorage.removeItem('santa.'+k)}catch{}hmodeSet('in');host();show()}
+function enter(){const same=G?.id===H.id&&G?.db===H.db;G={db:H.db,id:H.id};store('game',G);if(!same){loadDraft();account()}host();show()}
+async function newGame(db){const k=await C.generateKey(EC,true,['deriveBits']),pub=await C.exportKey('raw',k.publicKey),h={db,id:await gid(pub),jwk:await C.exportKey('jwk',k.privateKey),total:7,b:'',w:'',ban:[],gone:[],keys:null};
+  await api(h,'pub','PUT',b64(pub));return h}
+const hkey=async(db,l,c)=>{const d=await kdf('host\n'+l+'\n'+c,OG(db));return{db,l,path:d.path,raw:b64(d.raw)}};
+const hmark=async l=>'res/'+b64((await C.digest('SHA-256',te.encode('organizers\nlogin\n'+l))).slice(0,16))+'/o';
+function hmodeSet(m){hmode=m;const n=m==='new';$('hah').textContent=n?(H?'Захисти гру логіном і кодом':'Створи акаунт організатора'):'Увійди як організатор';$('hgo').textContent=n?(H?'Створити акаунт':'Створити акаунт і гру'):'Увійти';$('hswap').textContent=n?'Уже маю акаунт':'Створити новий';$('hahint').hidden=!n;$('hpin').type=n?'text':'password';$('hpin').autocomplete=n?'new-password':'current-password';$('hamsg').textContent=''}
+$('hswap').onclick=()=>hmodeSet(hmode==='new'?'in':'new');
+$('hauth').onsubmit=e=>{e.preventDefault();busy($('hgo'),$('hamsg'),async()=>{const db=H?.db||$('dburl').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,''),l=low($('hlogin').value),c=$('hpin').value.trim();
+  if(!HOST.test(db))throw Error('Це не схоже на адресу бази. Вона закінчується на firebaseio.com або firebasedatabase.app.');
+  if(l.length<2)throw Error('Впиши логін, хоча б 2 знаки.');if(c.length<8)throw Error('Код організатора має бути від 8 знаків.');
+  const m=await hmark(l),taken=await api(OG(db),m),a=await hkey(db,l,c);
+  if(hmode==='new'){if(taken)throw Error('Такий логін уже є. Вибери інший або натисни «Уже маю акаунт».');if(c.toLowerCase()===l)throw Error('Код не має збігатися з логіном.');
+    H??=await newGame(db);H.ts=Date.now();await hput(a);await api(OG(db),m,'PUT',Date.now())}
+  else{if(!taken)throw Error('Такого логіна немає. Перевір, як він пишеться.');const x=await api(OG(db),a.path+'/d');if(!x)throw Error('Код не підходить.');const h=await unseal(un(a.raw),x);
+    if(H&&H.id!==h.id)throw Error('У цьому браузері вже відкрито іншу гру. Спершу створи для неї акаунт і вийди.');H=h;P=[]}
+  HA=a;store('hacc',HA);last=body(H);store('host',H);$('hpin').value='';enter();sync()})};
+$('hout').onclick=()=>busy($('hout'),$('hmsg'),async()=>{await hflush();hdrop()});
+$('hrepin').onclick=()=>busy($('hrepin'),$('hmsg'),async()=>{const c=$('hpin2').value.trim();if(c.length<8||c.toLowerCase()===HA.l)throw Error('Новий код має бути від 8 знаків і не збігатися з логіном.');
+  const o=HA,a=await hkey(o.db,o.l,c);if(a.path===o.path)throw Error('Це той самий код.');await hput(a);HA=a;store('hacc',HA);await api(OG(o.db),o.path+'/d','DELETE');$('hpin2').value='';return'Код організатора змінено.'});
+addEventListener('visibilitychange',()=>{if(!HA)return;if(document.hidden){if(ht)hflush().catch(()=>{})}else if(!ht)hpull().catch(()=>{})});
 const pushInfo=()=>api(H,'info','PUT',JSON.stringify({b:H.b,w:H.w,closed:!!H.keys}));
-function host(){$('h-new').hidden=!!H;$('h-foot').hidden=$('rbox').hidden=!H;$('h-collect').hidden=!H||!!H.keys;$('h-keys').hidden=!H?.keys;if(!H)return;
+function host(){$('h-new').hidden=$('h-rest').hidden=!!H;$('hauth').hidden=!!HA;$('h-bar').hidden=!HA;$('hrep').hidden=!HA;if(HA)$('hacc').textContent='Організатор: '+HA.l;if(!HA)hmodeSet(hmode);$('h-foot').hidden=$('rbox').hidden=!H;$('h-collect').hidden=!H||!!H.keys;$('h-keys').hidden=!H?.keys;if(!H)return;
   $('total').value=H.total;$('budget').value=H.b;$('when').value=H.w;people();keys()}
 function people(){$('count').textContent=`Заявок: ${P.length} із ${H.total}`;
   $('people').innerHTML=P.map(p=>`<div class="p"><span>${esc(p.n)}<small>Побажань: ${p.items.length}</small></span><button data-d="${esc(p.id)}" aria-label="Прибрати: ${esc(p.n)}">×</button></div>`).join('')||'<p>Поки порожньо. Надішли запрошення друзям і заповни свій вішлист теж.</p>';
@@ -255,10 +288,6 @@ async function readApps(){const all=await api(H,'apps')||{},m=new Map;for(const 
 async function sync(quiet){if(!H)return;try{if(H.keys)for(const k of H.keys){if(!k.o)k.o=!!await api(H,k.p+'/o')}else await readApps();saveH();if(!quiet)$('hmsg').textContent='';H.keys?keys():people()}catch(e){if(!quiet)$('hmsg').textContent=e.message}}
 setInterval(()=>{if(tab==='host'&&H&&!document.hidden&&!$('v-host').contains(document.activeElement?.closest('select')))sync(true)},20000);
 $('crules').onclick=e=>copy($('rules').textContent,e.target);
-$('create').onclick=()=>busy($('create'),$('hmsg'),async()=>{const db=$('dburl').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
-  if(!HOST.test(db))throw Error('Це не схоже на адресу бази. Вона закінчується на firebaseio.com або firebasedatabase.app.');
-  const k=await C.generateKey(EC,true,['deriveBits']),pub=await C.exportKey('raw',k.publicKey),h={db,id:await gid(pub),jwk:await C.exportKey('jwk',k.privateKey),total:7,b:'',w:'',ban:[],gone:[],keys:null};
-  await api(h,'pub','PUT',b64(pub));H=h;P=[];saveH();G={db,id:h.id};store('game',G);loadDraft();account();host();show();return'Гру створено. Скопіюй запрошення.'});
 $('rbox').ontoggle=async()=>{if(!$('rbox').open)return;try{await readApps();$('rwho').innerHTML=P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');$('rmsg').textContent=P.length?'':'Заявок ще немає.'}catch(e){$('rmsg').textContent=e.message}};
 $('reset').onclick=()=>busy($('reset'),$('rmsg'),async()=>{const id=$('rwho').value,p=P.find(p=>p.id===id);if(!p)throw Error('Вибери людину.');
   const x=await api(H,await recPath(H,id));if(!x)throw Error('Кишеню не знайдено.');const o=await openApp(H.jwk,x),c=await api(H,o.path+'/d');if(!c)throw Error('Кишеню не знайдено.');
@@ -274,20 +303,20 @@ for(const[i,k]of[['budget','b'],['when','w']])$(i).onchange=e=>{H[k]=e.target.va
 $('addpair').onclick=()=>{const a=$('pa').value,b=$('pb').value;if(a&&b&&a!==b&&!H.ban.some(p=>p.includes(a)&&p.includes(b))){H.ban.push([a,b]);saveH();people()}};
 $('pairs').onclick=e=>{const i=e.target.dataset.b;if(i!==undefined){H.ban.splice(+i,1);saveH();people()}};
 let less=0;
-$('draw').onclick=()=>busy($('draw'),$('hmsg'),async()=>{await readApps();people();const N=P.length;
+$('draw').onclick=()=>busy($('draw'),$('hmsg'),async()=>{await hpull();if(!H)return;if(H.keys){host();throw Error('Жеребкування вже проведено на іншому пристрої.')}await readApps();people();const N=P.length;
   if(N<3)throw Error('Потрібно щонайменше 3 заявки.');if(new Set(P.map(p=>p.n.toLowerCase())).size<N)throw Error('Є однакові імена. Прибери зайву заявку або попроси додати прізвище.');
   if(N!==H.total&&less!==N){less=N;throw Error(`Зараз ${N} із ${H.total}. Якщо так і треба, натисни ще раз.`)}
   let to=null;for(let t=0;t<20000&&!to;t++){const a=P.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}if(a.every((x,i)=>x!==i&&!H.ban.some(b=>b.includes(P[i].id)&&b.includes(P[x].id))))to=a}
   if(!to)throw Error('З такими заборонами розподілити неможливо. Прибери одну.');
   const out=[];for(let i=0;i<N;i++){const k=newKey(),d=await derive(k,H),{id,...p}=P[to[i]];await api(H,d.path+'/d','PUT',await seal(d.raw,{g:P[i].n,p,b:H.b,w:H.w}));out.push({n:P[i].n,k,p:d.path})}
   // пари ніде не зберігаються: лишаються тільки імена та ключі
-  H.keys=out;less=0;saveH();host();await pushInfo();return'Готово. Роздай ключі.'});
+  H.keys=out;less=0;saveH();await hflush();host();await pushInfo();return'Готово. Роздай ключі.'});
 $('keys').onclick=e=>{const k=H.keys[e.target.dataset.c];if(k){copy(`${k.n}, твій ключ Таємного Санти: ${k.k}\nВідкрий сторінку і встав ключ:\n${base}#k/${H.db}/${H.id}`,null);k.c=1;saveH();keys()}};
-twice($('again'),'Точно? Старі ключі перестануть діяти',()=>busy($('again'),$('hmsg'),async()=>{for(const k of H.keys){await api(H,k.p+'/d','DELETE');await api(H,k.p+'/o','DELETE')}H.keys=null;saveH();await pushInfo();await readApps();host();return'Старі ключі видалено.'}));
+twice($('again'),'Точно? Старі ключі перестануть діяти',()=>busy($('again'),$('hmsg'),async()=>{for(const k of H.keys){await api(H,k.p+'/d','DELETE');await api(H,k.p+'/o','DELETE')}H.keys=null;saveH();await hflush();await pushInfo();await readApps();host();return'Старі ключі видалено.'}));
 $('backup').onclick=e=>copy('SANTAHOST.'+b64(te.encode(JSON.stringify(H))),e.target);
-$('restore').onclick=()=>{try{const h=JSON.parse(td.decode(un($('bk').value.trim().replace(/^SANTAHOST\./,''))));if(!HOST.test(h.db)||!h.jwk||!h.id)throw 0;H=h;G={db:h.db,id:h.id};saveH();store('game',G);$('bk').value='';loadDraft();account();host();show();sync()}catch{$('hmsg').textContent='Копію не розпізнано.'}};
-twice($('wipe'),'Точно? Керування цією грою зникне',()=>{H=null;P=[];try{localStorage.removeItem('santa.host')}catch{}host();$('hmsg').textContent=''});
+$('restore').onclick=()=>{try{const h=JSON.parse(td.decode(un($('bk').value.trim().replace(/^SANTAHOST\./,''))));if(!HOST.test(h.db)||!h.jwk||!h.id)throw 0;H=h;saveH();$('bk').value='';enter();sync()}catch{$('hmsg').textContent='Копію не розпізнано.'}};
+twice($('wipe'),'Точно? Поточна гра й заявки зникнуть',()=>busy($('wipe'),$('hmsg'),async()=>{const h=await newGame(H.db);h.total=H.total;H=h;P=[];saveH();await hflush();enter();people();return'Нову гру створено. Надішли друзям нове запрошення.'}));
 
-function boot(){route();loadDraft();account();if(A){$('wf').inert=true;pull().catch(e=>{(A?$('wmsg'):$('amsg')).textContent=e.message||''}).finally(()=>$('wf').inert=false)}host();show();if(G)getInfo().catch(()=>{});if(tab==='host')sync()}
+function boot(){route();loadDraft();account();if(A){$('wf').inert=true;pull().catch(e=>{(A?$('wmsg'):$('amsg')).textContent=e.message||''}).finally(()=>$('wf').inert=false)}host();show();if(G)getInfo().catch(()=>{});if(HA)hpull().then(()=>{if(tab==='host')sync()}).catch(e=>$('hamsg').textContent=e.message||'');else if(tab==='host')sync()}
 addEventListener('hashchange',boot);boot();
 </script></body></html>
