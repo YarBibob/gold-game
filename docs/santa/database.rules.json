@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "santa": {
+      "$g": {
+        "pub": {
+          ".read": true,
+          ".write": "!data.exists() && newData.isString() && newData.val().length < 200"
+        },
+        "info": {
+          ".read": true,
+          ".write": "newData.isString() && newData.val().length < 1000"
+        },
+        "apps": {
+          ".read": true,
+          "$a": {
+            ".write": "!data.exists() && newData.isString() && newData.val().length < 60000"
+          }
+        },
+        "res": {
+          "$k": {
+            ".read": true,
+            "d": { ".write": "!newData.exists() || (newData.isString() && newData.val().length < 60000)" },
+            "o": { ".write": "!newData.exists() || (!data.exists() && newData.isNumber())" }
+          }
+        }
+      }
+    }
+  }
+}
