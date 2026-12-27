@@ -83,7 +83,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 
 <section id="v-key" hidden><div id="kform"><h2>Кому я дарую</h2><p id="kstat"></p>
 <div class="row"><button id="mine" hidden>Дізнатися, кому дарую</button><button id="kgo" hidden>Увійти в кишеню</button><button class="alt" id="kcheck" hidden>Перевірити</button></div><p id="kmsg" class="msg" role="status"></p>
-<details id="kman"><summary>Організатор дав мені ключ</summary><label>Мій ключ<input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><div class="row"><button class="alt" id="open">Відкрити за ключем</button></div></details></div><div id="res"></div></section>
+<details id="kman" hidden><summary>Організатор дав мені ключ</summary><label>Мій ключ<input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><div class="row"><button class="alt" id="open">Відкрити за ключем</button></div></details></div><div id="res"></div></section>
 
 <section id="v-host" hidden>
 <div id="h-bar" class="p" hidden><span id="hacc"></span><button id="hout">Вийти</button></div>
@@ -182,7 +182,7 @@ function route(){const m=location.hash.match(/^#([gk])\/([^/]+)\/([\w-]{20})$/);
 function show(){$('tabhost').hidden=!(H&&(!G||H.id===G.id))&&tab!=='host';
   for(const t of['wish','key','host'])$('v-'+t).hidden=t!==tab||(t!=='host'&&!G);$('v-none').hidden=tab==='host'||!!G;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('manual').hidden=true}
-document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;show();if(t==='host'&&H)sync();if(t==='key')checkGift().catch(()=>{})}};
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;show();if(t==='host'&&H)sync();if(t==='key'&&G)getInfo().then(checkGift).then(stat).catch(()=>{})}};
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Скопійовано';setTimeout(()=>{if(btn.isConnected)btn.textContent=o},1800)}}catch{$('manual').hidden=false;$('mtext').value=t;$('mtext').select();$('manual').scrollIntoView()}}
 const busy=async(btn,msg,f)=>{btn.disabled=true;msg.textContent='Зачекай…';try{msg.textContent=await f()||''}catch(e){msg.textContent=e instanceof Error&&/[а-яі]/i.test(e.message)?e.message:'Не вийшло. Спробуй ще раз.'}btn.disabled=false};
 const twice=(btn,text,f)=>{const o=btn.textContent;let a=0;btn.onclick=()=>{if(!a){a=setTimeout(()=>{a=0;btn.textContent=o},4000);btn.textContent=text;return}clearTimeout(a);a=0;btn.textContent=o;f()}};
@@ -210,7 +210,7 @@ async function pull(){if(!A)return;const g=G,a=A,x=await api(g,a.path+'/d');if(a
 const giftPath=async(g,gk)=>'res/'+b64((await C.digest('SHA-256',te.encode(g.id+'\ngift\n'+gk))).slice(0,16));
 async function checkGift(){if(!A||!G)return;const a=A,w=W,x=await api(G,await giftPath(G,w.gk)+'/d');if(a!==A||w!==W)return;
   const k=x?(await unseal(un(w.gk),x)).k.replace(/-/g,''):'';if(k&&k!==W.k||!k&&W.auto){W.k=k;W.auto=k?1:0;W.ts=Date.now();$('res').innerHTML='';$('kform').hidden=false;local();later()}drawn=!!k;stat()}
-function stat(){const has=!!W?.k;$('mine').hidden=!has;$('kgo').hidden=!!A||has;$('kcheck').hidden=!A||has;$('won').hidden=!A||!has||W.op===W.k;
+function stat(){const has=!!W?.k;$('kman').hidden=!(A&&W.sent&&info.closed&&!has);$('mine').hidden=!has;$('kgo').hidden=!!A||has;$('kcheck').hidden=!A||has;$('won').hidden=!A||!has||W.op===W.k;
   $('kstat').textContent=has?(W.op===W.k?'Твоя людина записана в кишені. Її вішлист може оновлюватися, заглядай.':'Жеребкування відбулося! Відкривай, коли поруч нікого немає.'):!A?'Увійди у свою кишеню, і після жеребкування твоя людина з’явиться тут.':W.sent?'Жеребкування ще не було. Щойно організатор його проведе, твоя людина з’явиться тут.':'Спершу надішли заявку на вкладці «Мій вішлист».'}
 const goTab=t=>{tab=t;show();scrollTo(0,0)};
 $('kgo').onclick=()=>{setMode('in');goTab('wish')};$('wongo').onclick=()=>{goTab('key');$('mine').click()};
@@ -364,6 +364,6 @@ $('backup').onclick=e=>copy('SANTAHOST.'+b64(te.encode(JSON.stringify(H))),e.tar
 $('restore').onclick=()=>{try{const h=JSON.parse(td.decode(un($('bk').value.trim().replace(/^SANTAHOST\./,''))));if(!HOST.test(h.db)||!h.jwk||!h.id)throw 0;H=h;saveH();$('bk').value='';enter();sync()}catch{$('hmsg').textContent='Копію не розпізнано.'}};
 twice($('wipe'),'Точно? Поточна гра й заявки зникнуть',()=>busy($('wipe'),$('hmsg'),async()=>{const h=await newGame(H.db);h.total=H.total;H=h;P=[];saveH();await hflush();enter();people();return'Нову гру створено. Надішли друзям нове запрошення.'}));
 
-function boot(){route();loadDraft();account();if(A){$('wf').inert=true;pull().then(checkGift).catch(e=>{(A?$('wmsg'):$('amsg')).textContent=e.message||''}).finally(()=>$('wf').inert=false)}host();show();if(G)getInfo().catch(()=>{});if(HA)hpull().then(()=>{if(tab==='host')sync()}).catch(e=>$('hamsg').textContent=e.message||'');else if(tab==='host')sync()}
+function boot(){route();loadDraft();account();if(A){$('wf').inert=true;pull().then(checkGift).catch(e=>{(A?$('wmsg'):$('amsg')).textContent=e.message||''}).finally(()=>$('wf').inert=false)}host();show();if(G)getInfo().then(stat).catch(()=>{});if(HA)hpull().then(()=>{if(tab==='host')sync()}).catch(e=>$('hamsg').textContent=e.message||'');else if(tab==='host')sync()}
 addEventListener('hashchange',boot);boot();
 </script></body></html>
