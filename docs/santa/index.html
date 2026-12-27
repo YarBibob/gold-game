@@ -65,10 +65,13 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <p class="hint" id="ahint">Придумай код від 6 знаків і запиши його. Якщо забудеш, організатор зможе видати новий.</p>
 <div class="row"><button id="ago">Створити кишеню</button><button class="alt" type="button" id="aswap">Уже маю кишеню</button></div><p id="amsg" class="msg" role="status"></p></form>
 <div id="wf" hidden><div class="p"><span id="acc"></span><button id="out">Вийти</button></div>
+<div class="card" id="me"><label style="margin-top:0">Ваше ім’я<input id="n" maxlength="30" autocomplete="given-name"></label>
+<label>Псевдонім для Санти (необов’язково)<input id="nk" maxlength="30" autocomplete="off" placeholder="Прізвисько чи будь-що інше"></label>
+<p class="hint">Якщо впишеш псевдонім, Санта побачить лише його. Справжнє ім’я знатиме організатор, щоб передати подарунок.</p>
+<div class="row"><button id="nsave">Оновити</button></div><p id="nmsg" class="msg" role="status"></p></div>
 <details><summary>Змінити код</summary><label>Новий код<input id="pin2" maxlength="60" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label><div class="row"><button class="alt" id="repin">Зберегти новий код</button></div></details>
 <div id="won" class="card top" hidden><b>Жеребкування відбулося!</b><p>Твоя людина вже чекає.</p><button id="wongo">Дізнатися, кому дарую</button></div>
 <h2 style="margin-top:20px">Мій вішлист</h2><p id="ginfo" class="hint"></p>
-<label>Ім’я<input id="n" maxlength="30" autocomplete="given-name"></label>
 <h3>Що мене порадує</h3><div id="items"></div>
 <div class="row"><button class="alt" id="more">Додати побажання</button></div>
 <h3>Корисно знати</h3><div class="three"><label>Розмір одягу<input id="cl" maxlength="30"></label><label>Розмір взуття<input id="sh" maxlength="30"></label></div>
@@ -129,7 +132,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div class="three"><label>Скільки нас<input id="total" type="number" min="3" max="50" inputmode="numeric"></label><label>Бюджет<input id="budget" maxlength="30" placeholder="напр. до $30"></label><label>Коли даруємо<input id="when" maxlength="30" placeholder="напр. 31 грудня"></label></div>
 <details><summary>Хто не має дарувати одне одному (напр. пари)</summary><div class="g" style="grid-template-columns:1fr 1fr"><select id="pa" aria-label="Перший"></select><select id="pb" aria-label="Другий"></select></div><div class="row"><button class="alt" id="addpair">Додати заборону</button></div><div id="pairs" class="row"></div></details>
 <div class="row"><button id="draw">Провести жеребкування</button></div></div>
-<div id="h-keys" hidden><h2>Жеребкування проведено</h2><p>Кожен уже може побачити свою людину у своїй кишені. Хто кому випав, тут не показано.</p><div class="row"><button id="tell">Скопіювати повідомлення для чату</button></div><p id="kold" class="hint" hidden>Людям, у яких є кнопка «Копіювати», надішли ключ в особисті: їхні заявки зроблено до оновлення сайту.</p><h3>Хто вже подивився</h3><div id="keys"></div>
+<div id="h-keys" hidden><h2>Жеребкування проведено</h2><p>Кожен уже може побачити свою людину у своїй кишені. Хто кому випав, тут не показано. Подарунки, підписані псевдонімами, передай за цим списком.</p><div class="row"><button id="tell">Скопіювати повідомлення для чату</button></div><p id="kold" class="hint" hidden>Людям, у яких є кнопка «Копіювати», надішли ключ в особисті: їхні заявки зроблено до оновлення сайту.</p><h3>Хто вже подивився</h3><div id="keys"></div>
 <div class="row"><button class="alt" id="again">Жеребкувати заново</button></div></div>
 <details id="rbox" hidden><summary>Хтось забув код від кишені</summary><p class="hint">Старий код перестане діяти, а вішлист залишиться. Людина побачить у кишені, що код скинуто.</p><label>Чия кишеня<select id="rwho"></select></label><div class="row"><button class="alt" id="reset">Видати новий код</button></div><p id="rmsg" class="msg" role="status"></p></details>
 <p id="hmsg" class="msg" role="status"></p>
@@ -187,7 +190,7 @@ const twice=(btn,text,f)=>{const o=btn.textContent;let a=0;btn.onclick=()=>{if(!
 const blank=()=>({t:'',u:'',d:'',c:'',s:false});
 let W;const dk=()=>'draft.'+(G?.id||'x');
 function loadDraft(){W=load(dk(),null)||{id:b64(rand(12)),n:'',items:[blank()],cl:'',sh:'',lv:'',no:'',co:'',sent:0};if(!W.lid){W.lid=b64(rand(16));W.wk=b64(rand(32))}W.k??=load('mykey.'+G?.id,'');drawn=false;A=G?load(ak(),null):null;fill()}
-function fill(){W.gk??=b64(rand(32));if(W.k)W.op??=W.k;stat();for(const k of['n','cl','sh','lv','no','co'])$(k).value=W[k]||'';$('send').textContent=W.sent?'Оновити вішлист':'Надіслати заявку';$('wmsg').textContent='';dirty();items()}
+function fill(){W.gk??=b64(rand(32));if(W.k)W.op??=W.k;stat();for(const k of['n','nk','cl','sh','lv','no','co'])$(k).value=W[k]||'';$('send').textContent=W.sent?'Оновити вішлист':'Надіслати заявку';$('wmsg').textContent=$('nmsg').textContent='';dirty();items()}
 const local=()=>store(dk(),W),keep=()=>{W.ts=Date.now();if(W.sent)W.dirty=1;local();dirty();later()};
 const dirty=()=>{if(W.sent&&W.dirty)$('wmsg').textContent='Є нові зміни. Натисни «Оновити вішлист», щоб їх побачив твій Санта.'};
 // --- кишеня: логін і код дають адресу запису та ключ шифру, сам код нікуди не надсилається ---
@@ -241,16 +244,21 @@ let ups=0;$('items').onchange=async e=>{const f=e.target;if(!('f'in f.dataset)||
 $('items').addEventListener('paste',e=>{if(e.target.dataset.k!=='t')return;const L=e.clipboardData.getData('text').split(/\r?\n/).map(s=>s.replace(/^\s*(?:[-•*]|\d+[.)])\s+/,'').trim()).filter(Boolean);if(L.length<2)return;e.preventDefault();const i=+e.target.closest('.item').dataset.i,n=L.slice(0,20).map(t=>({...blank(),t:t.slice(0,120)}));W.items.splice(i,W.items[i].t?0:1,...n);W.items=W.items.slice(0,20);keep();items()});
 $('items').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('.item').dataset.i;if(a==='s')W.items[i].s=!W.items[i].s;else if(a==='p'){drop(W.items[i].im);delete W.items[i].im}else{drop(W.items[i].im);W.items.splice(i,1);if(!W.items.length)W.items.push(blank())}keep();items()};
 $('more').onclick=()=>{if(W.items.length>=20){$('wmsg').textContent='Досить 20 побажань.';return}W.items.push(blank());keep();items();$('items').lastElementChild.querySelector('input').focus()};
-for(const k of['n','cl','sh','lv','no','co'])$(k).oninput=e=>{W[k]=e.target.value;keep()};
-$('send').onclick=()=>busy($('send'),$('wmsg'),async()=>{const n=W.n.trim(),it=W.items.filter(x=>x.t.trim()||x.u.trim()||x.im);
+for(const k of['n','nk','cl','sh','lv','no','co'])$(k).oninput=e=>{W[k]=e.target.value;keep()};
+const sendAll=async()=>{const n=W.n.trim(),it=W.items.filter(x=>x.t.trim()||x.u.trim()||x.im);
   if(!n){$('n').focus();throw Error('Впиши ім’я.')}if(!it.length&&!W.lv.trim())throw Error('Додай хоча б одне побажання.');
   const pub=await getPub(G);
   await getInfo();if(info.closed&&!W.live)throw Error('Жеребкування вже відбулося. Якщо ти вже маєш іншу кишеню, увійди в неї.');
-  const a={at:Date.now(),n,items:it,cl:W.cl.trim(),sh:W.sh.trim(),lv:W.lv.trim(),no:W.no.trim(),co:(W.co||'').trim()};
+  const nk=(W.nk||'').trim(),a={at:Date.now(),n:nk||n,items:it,cl:W.cl.trim(),sh:W.sh.trim(),lv:W.lv.trim(),no:W.no.trim(),co:(W.co||'').trim()};
   // Жива копія вішлиста: її адресу й ключ знає лише той, кому випала ця людина (через свій результат).
   await api(G,'res/'+W.lid+'/d','PUT',await seal(un(W.wk),a));
-  if(!info.closed)await api(G,'apps','POST',await sealApp(pub,{...a,id:W.id,lid:W.lid,wk:W.wk,gk:W.gk}));
-  const old=W.trash||[];W.trash=[];W.sent=W.live=1;W.dirty=0;stat();for(const m of old)for(let i=0;i<m.n;i++)api(G,`res/${m.id}${i}/d`,'DELETE').catch(()=>{});W.ts=Date.now();local();await flush();$('send').textContent='Оновити вішлист';return info.closed?'Вішлист оновлено. Твій Санта побачить зміни, коли зайде у свою кишеню.':'Заявку надіслано. Після жеребкування твоя людина з’явиться тут, у кишені.'});
+  if(!info.closed)await api(G,'apps','POST',await sealApp(pub,{...a,n,nk,id:W.id,lid:W.lid,wk:W.wk,gk:W.gk}));
+  const old=W.trash||[];W.trash=[];W.sent=W.live=1;W.dirty=0;stat();for(const m of old)for(let i=0;i<m.n;i++)api(G,`res/${m.id}${i}/d`,'DELETE').catch(()=>{});W.ts=Date.now();local();await flush();$('send').textContent='Оновити вішлист';return info.closed?'Вішлист оновлено. Твій Санта побачить зміни, коли зайде у свою кишеню.':'Заявку надіслано. Після жеребкування твоя людина з’явиться тут, у кишені.'};
+$('send').onclick=()=>busy($('send'),$('wmsg'),sendAll);
+$('nsave').onclick=()=>busy($('nsave'),$('nmsg'),async()=>{if(!W.n.trim()){$('n').focus();throw Error('Впиши ім’я.')}
+  if(!W.sent){W.ts=Date.now();local();await flush();return'Збережено. Тепер заповни вішлист і надішли заявку.'}
+  await getInfo();if(info.closed)throw Error('Жеребкування вже відбулося, тому твій Санта бачитиме попереднє ім’я.');
+  await sendAll();$('wmsg').textContent='';return'Оновлено.'});
 async function getInfo(){try{info=JSON.parse(await api(G,'info')||'{}')||{}}catch(e){if(!(e instanceof SyntaxError))throw e;info={}}$('ginfo').textContent=[info.b&&'Бюджет: '+info.b,info.w&&'Коли: '+info.w].filter(Boolean).join('. ')}
 
 // --- ключ ---
@@ -308,11 +316,12 @@ addEventListener('visibilitychange',()=>{if(!HA)return;if(document.hidden){if(ht
 const pushInfo=()=>api(H,'info','PUT',JSON.stringify({b:H.b,w:H.w,closed:!!H.keys}));
 function host(){$('h-new').hidden=$('h-rest').hidden=!!H;$('hauth').hidden=!!HA;$('h-bar').hidden=!HA;$('hrep').hidden=!HA;if(HA)$('hacc').textContent='Організатор: '+HA.l;if(!HA)hmodeSet(hmode);$('h-foot').hidden=$('rbox').hidden=!H;$('h-collect').hidden=!H||!!H.keys;$('h-keys').hidden=!H?.keys;if(!H)return;
   $('total').value=H.total;$('budget').value=H.b;$('when').value=H.w;people();keys()}
+const nick=p=>typeof p.nk==='string'?p.nk:'',shown=p=>nick(p)||p.n;
 function people(){$('count').textContent=`Заявок: ${P.length} із ${H.total}`;
-  $('people').innerHTML=P.map(p=>`<div class="p"><span>${esc(p.n)}<small>Побажань: ${p.items.length}</small></span><button data-d="${esc(p.id)}" aria-label="Прибрати: ${esc(p.n)}">×</button></div>`).join('')||'<p>Поки порожньо. Надішли запрошення друзям і заповни свій вішлист теж.</p>';
+  $('people').innerHTML=P.map(p=>`<div class="p"><span>${esc(p.n)}<small>${nick(p)?`Псевдонім: ${esc(nick(p))}<br>`:''}Побажань: ${p.items.length}</small></span><button data-d="${esc(p.id)}" aria-label="Прибрати: ${esc(p.n)}">×</button></div>`).join('')||'<p>Поки порожньо. Надішли запрошення друзям і заповни свій вішлист теж.</p>';
   const o=P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');for(const s of[$('pa'),$('pb')]){const v=s.value;s.innerHTML=o;if(P.some(p=>p.id===v))s.value=v}
   const nm=id=>P.find(p=>p.id===id)?.n||'(немає)';$('pairs').innerHTML=H.ban.map(([a,b],i)=>`<button class="alt" data-b="${i}">${esc(nm(a))} і ${esc(nm(b))}: прибрати</button>`).join('')}
-function keys(){const K=H.keys||[];$('kold').hidden=!K.some(k=>k.k);$('keys').innerHTML=K.map((k,i)=>`<div class="p"><span>${esc(k.n)}<small>${k.k?`<code>${k.k}</code><br>`:''}${k.o?'Результат відкрито':k.c?'Ключ скопійовано':'Ще не відкрито'}</small></span>${k.k?`<button data-c="${i}">Копіювати</button>`:''}</div>`).join('')}
+function keys(){const K=H.keys||[];$('kold').hidden=!K.some(k=>k.k);$('keys').innerHTML=K.map((k,i)=>`<div class="p"><span>${esc(k.n)}<small>${k.nk?`Псевдонім: ${esc(k.nk)}<br>`:''}${k.k?`<code>${k.k}</code><br>`:''}${k.o?'Результат відкрито':k.c?'Ключ скопійовано':'Ще не відкрито'}</small></span>${k.k?`<button data-c="${i}">Копіювати</button>`:''}</div>`).join('')}
 async function readApps(){const all=await api(H,'apps')||{},m=new Map;for(const s of Object.values(all)){let a;try{a=await openApp(H.jwk,s)}catch{continue}
   if(typeof a?.id!=='string'||typeof a.n!=='string'||!Array.isArray(a.items)||H.gone.includes(a.id+'@'+a.at))continue;if(!m.has(a.id)||m.get(a.id).at<a.at)m.set(a.id,a)}
   P=[...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'uk'))}
@@ -336,10 +345,11 @@ $('pairs').onclick=e=>{const i=e.target.dataset.b;if(i!==undefined){H.ban.splice
 let less=0;
 $('draw').onclick=()=>busy($('draw'),$('hmsg'),async()=>{await hpull();if(!H)return;if(H.keys){host();throw Error('Жеребкування вже проведено на іншому пристрої.')}await readApps();people();const N=P.length;
   if(N<3)throw Error('Потрібно щонайменше 3 заявки.');if(new Set(P.map(p=>p.n.toLowerCase())).size<N)throw Error('Є однакові імена. Прибери зайву заявку або попроси додати прізвище.');
+  for(const p of P)if(nick(p)&&P.some(q=>q!==p&&[q.n,shown(q)].some(x=>low(x)===low(nick(p)))))throw Error(`Псевдонім «${nick(p)}» збігається з іншим іменем чи псевдонімом. Попроси його змінити.`);
   if(N!==H.total&&less!==N){less=N;throw Error(`Зараз ${N} із ${H.total}. Якщо так і треба, натисни ще раз.`)}
   let to=null;for(let t=0;t<20000&&!to;t++){const a=P.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}if(a.every((x,i)=>x!==i&&!H.ban.some(b=>b.includes(P[i].id)&&b.includes(P[x].id))))to=a}
   if(!to)throw Error('З такими заборонами розподілити неможливо. Прибери одну.');
-  const out=[];for(let i=0;i<N;i++){const k=newKey(),d=await derive(k,H),{id,gk,...p}=P[to[i]],mine=P[i].gk;await api(H,d.path+'/d','PUT',await seal(d.raw,{g:P[i].n,p,b:H.b,w:H.w}));if(typeof mine==='string'){const g=await giftPath(H,mine);await api(H,g+'/d','PUT',await seal(un(mine),{k}));out.push({n:P[i].n,p:d.path,g})}else out.push({n:P[i].n,k,p:d.path})}
+  const out=[];for(let i=0;i<N;i++){const k=newKey(),d=await derive(k,H),{id,gk,nk,...p}=P[to[i]],mine=P[i].gk;p.n=shown(P[to[i]]);await api(H,d.path+'/d','PUT',await seal(d.raw,{g:P[i].n,p,b:H.b,w:H.w}));if(typeof mine==='string'){const g=await giftPath(H,mine);await api(H,g+'/d','PUT',await seal(un(mine),{k}));out.push({n:P[i].n,nk:nick(P[i]),p:d.path,g})}else out.push({n:P[i].n,nk:nick(P[i]),k,p:d.path})}
   // пари ніде не зберігаються: ключі йдуть прямо в кишені, тут лишаються тільки імена
   H.keys=out;less=0;saveH();await hflush();host();await pushInfo();return'Готово. Напиши друзям, що можна дивитися.'});
 $('tell').onclick=e=>copy(`Жеребкування Таємного Санти відбулося! Заходь у свою кишеню і дивись, кому даруєш:\n${base}#k/${H.db}/${H.id}`,e.target);
