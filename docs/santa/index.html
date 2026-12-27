@@ -62,10 +62,10 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <label>Що я люблю<textarea id="lv" rows="2" maxlength="300" placeholder="Хобі, кольори, смаки"></textarea></label>
 <label>Краще не дарувати<textarea id="no" rows="2" maxlength="300"></textarea></label>
 <div class="row"><button id="send">Надіслати заявку</button></div><p id="wmsg" class="msg" role="status"></p>
-<p class="hint">До жеребкування заявку можна змінювати з цього самого браузера. У базі вона зашифрована.</p></section>
+<p class="hint">Додавай нове будь-коли, навіть після жеребкування: відкрий це посилання в цьому самому браузері й натисни «Оновити вішлист». У базі все зашифровано.</p></section>
 
 <section id="v-key" hidden><div id="kform"><h2>Кому я дарую</h2><p>Встав ключ від організатора.</p><label>Мій ключ<input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
-<div class="row"><button id="open">Відкрити</button></div><p id="kmsg" class="msg" role="status"></p></div><div id="res"></div></section>
+<div class="row"><button id="open">Відкрити</button><button class="alt" id="mine" hidden>Показати мою людину</button></div><p id="kmsg" class="msg" role="status"></p></div><div id="res"></div></section>
 
 <section id="v-host" hidden>
 <div id="h-new"><h2>Нова гра</h2><p>Один раз підключи безкоштовну базу Firebase, у яку друзі надсилатимуть заявки.</p>
@@ -163,7 +163,7 @@ const twice=(btn,text,f)=>{const o=btn.textContent;let a=0;btn.onclick=()=>{if(!
 // --- вішлист ---
 const blank=()=>({t:'',u:'',p:'',d:'',s:false});
 let W;const dk=()=>'draft.'+(G?.id||'x');
-function loadDraft(){W=load(dk(),null)||{id:b64(rand(12)),n:'',items:[blank()],cl:'',sh:'',lv:'',no:'',sent:0};for(const k of['n','cl','sh','lv','no'])$(k).value=W[k];items()}
+function loadDraft(){W=load(dk(),null)||{id:b64(rand(12)),n:'',items:[blank()],cl:'',sh:'',lv:'',no:'',sent:0};if(!W.lid){W.lid=b64(rand(16));W.wk=b64(rand(32))}for(const k of['n','cl','sh','lv','no'])$(k).value=W[k];items()}
 const keep=()=>store(dk(),W);
 function items(){$('items').innerHTML=W.items.map((x,i)=>`<div class="item ${x.s?'top':''}" data-i="${i}"><input data-k="t" maxlength="120" value="${esc(x.t)}" placeholder="Що саме, напр. настільна гра" aria-label="Побажання ${i+1}"><div class="g"><input data-k="u" maxlength="400" inputmode="url" value="${esc(x.u)}" placeholder="Посилання" aria-label="Посилання"><input data-k="p" maxlength="20" value="${esc(x.p)}" placeholder="Ціна" aria-label="Ціна"></div><input data-k="d" maxlength="200" value="${esc(x.d)}" placeholder="Колір, розмір, модель" aria-label="Деталі"><div class="acts"><button class="alt" data-a="s" aria-pressed="${x.s}">Дуже хочу</button><button class="alt" data-a="x" aria-label="Прибрати побажання ${i+1}">Прибрати</button></div></div>`).join('')}
 $('items').oninput=e=>{W.items[e.target.closest('.item').dataset.i][e.target.dataset.k]=e.target.value;keep()};
@@ -175,22 +175,31 @@ for(const k of['n','cl','sh','lv','no'])$(k).oninput=e=>{W[k]=e.target.value;kee
 $('send').onclick=()=>busy($('send'),$('wmsg'),async()=>{const n=W.n.trim(),it=W.items.filter(x=>x.t.trim()||x.u.trim());
   if(!n){$('n').focus();throw Error('Впиши ім’я.')}if(!it.length&&!W.lv.trim())throw Error('Додай хоча б одне побажання.');
   const pub=await api(G,'pub');if(!pub||await gid(un(pub))!==G.id)throw Error('Гру не знайдено. Попроси в організатора нове посилання.');
-  await getInfo();if(info.closed)throw Error('Жеребкування вже відбулося. Напиши організатору.');
-  await api(G,'apps','POST',await sealApp(un(pub),{id:W.id,at:Date.now(),n,items:it,cl:W.cl.trim(),sh:W.sh.trim(),lv:W.lv.trim(),no:W.no.trim()}));
-  W.sent=1;keep();$('send').textContent='Оновити заявку';return'Заявку надіслано. Чекай на ключ від організатора.'});
+  await getInfo();if(info.closed&&!W.live)throw Error('Жеребкування вже відбулося. Якщо заявку надіслано з іншого браузера, онови її там.');
+  const a={id:W.id,at:Date.now(),n,items:it,cl:W.cl.trim(),sh:W.sh.trim(),lv:W.lv.trim(),no:W.no.trim()};
+  // Жива копія вішлиста: її адресу й ключ знає лише той, кому випала ця людина (через свій результат).
+  await api(G,'res/'+W.lid+'/d','PUT',await seal(un(W.wk),a));
+  if(!info.closed)await api(G,'apps','POST',await sealApp(un(pub),{...a,lid:W.lid,wk:W.wk}));
+  W.sent=W.live=1;keep();$('send').textContent='Оновити вішлист';return info.closed?'Вішлист оновлено. Твій Санта побачить зміни, коли відкриє свій ключ.':'Заявку надіслано. Чекай на ключ від організатора.'});
 async function getInfo(){try{info=JSON.parse(await api(G,'info')||'{}')||{}}catch(e){if(!(e instanceof SyntaxError))throw e;info={}}$('ginfo').textContent=[info.b&&'Бюджет: '+info.b,info.w&&'Коли: '+info.w].filter(Boolean).join('. ')}
 
 // --- ключ ---
+const when=t=>esc(new Date(t).toLocaleString('uk',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}));
 const web=u=>/^https?:\/\//i.test(u)?u:/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)?'https://'+u:'';
-function result(r,note){const p=r.p,it=[...(p.items||[])].sort((a,b)=>b.s-a.s),L=(t,v)=>v?`<div class="card"><b>${t}</b><p>${esc(v)}</p></div>`:'';
-  $('kform').hidden=true;$('res').innerHTML=`<p>${esc(r.g)}, ти даруєш подарунок для:</p><div class="who">${esc(p.n)}</div>${note?`<p class="msg">${esc(note)}</p>`:''}<p>${esc([r.b&&'Бюджет: '+r.b,r.w&&'Коли: '+r.w].filter(Boolean).join('. '))}</p><h3>Вішлист</h3>${it.map(x=>{const u=web(x.u||'');return`<div class="card ${x.s?'top':''}"><b>${esc(x.t||'Посилання')}</b>${x.s?'<p>Дуже хоче</p>':''}<p>${esc([x.p,x.d].filter(Boolean).join(', '))}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Відкрити посилання</a>`:x.u?`<p>${esc(x.u)}</p>`:''}</div>`}).join('')||'<p>Без конкретних побажань.</p>'}${L('Любить',p.lv)}${L('Краще не дарувати',p.no)}${L('Розміри',[p.cl&&'одяг '+p.cl,p.sh&&'взуття '+p.sh].filter(Boolean).join(', '))}<div class="row"><button class="alt" id="close">Сховати</button></div>`;
+function result(r,note,fresh){const p=r.p,it=[...(p.items||[])].sort((a,b)=>b.s-a.s),L=(t,v)=>v?`<div class="card"><b>${t}</b><p>${esc(v)}</p></div>`:'';
+  $('kform').hidden=true;$('res').innerHTML=`<p>${esc(r.g)}, ти даруєш подарунок для:</p><div class="who">${esc(p.n)}</div>${note?`<p class="msg">${esc(note)}</p>`:''}<p>${esc([r.b&&'Бюджет: '+r.b,r.w&&'Коли: '+r.w].filter(Boolean).join('. '))}</p><h3>Вішлист</h3>${p.at?`<p class="hint">Оновлено ${when(p.at)}</p>`:''}${it.map(x=>{const u=web(x.u||'');return`<div class="card ${x.s?'top':''}"><b>${esc(x.t||'Посилання')}</b>${fresh(x)?'<p class="msg">Нове</p>':''}${x.s?'<p>Дуже хоче</p>':''}<p>${esc([x.p,x.d].filter(Boolean).join(', '))}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Відкрити посилання</a>`:x.u?`<p>${esc(x.u)}</p>`:''}</div>`}).join('')||'<p>Без конкретних побажань.</p>'}${L('Любить',p.lv)}${L('Краще не дарувати',p.no)}${L('Розміри',[p.cl&&'одяг '+p.cl,p.sh&&'взуття '+p.sh].filter(Boolean).join(', '))}<div class="row"><button id="again2">Перевірити оновлення</button><button class="alt" id="close">Сховати</button></div>`;
+  $('again2').onclick=()=>{$('close').click();$('mine').click()};
   $('close').onclick=()=>{$('res').innerHTML='';$('kform').hidden=false}}
-$('open').onclick=()=>busy($('open'),$('kmsg'),async()=>{const k=normKey($('key').value);if(!k)throw Error('Ключ має 16 знаків: чотири групи по чотири.');
+const openKey=(btn,val)=>busy(btn,$('kmsg'),async()=>{const k=normKey(val);if(!k)throw Error('Ключ має 16 знаків: чотири групи по чотири.');
   const d=await derive(k,G),x=await api(G,d.path);if(!x?.d)throw Error('Такого ключа немає. Перевір знаки або попроси новий.');
   const r=await unseal(d.raw,x.d),mine=load('opened',[]);let note='';
-  if(x.o&&!mine.includes(d.path))note='Цей ключ уже відкривали на іншому пристрої: '+new Date(x.o).toLocaleString('uk',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
+  if(x.o&&!mine.includes(d.path))note='Цей ключ уже відкривали на іншому пристрої: '+when(x.o)+'.';
   if(!x.o)api(G,d.path+'/o','PUT',Date.now()).catch(()=>{});
-  if(!mine.includes(d.path))store('opened',[...mine,d.path]);$('key').value='';result(r,note)});
+  if(!mine.includes(d.path))store('opened',[...mine,d.path]);$('key').value='';
+  const l=r.p.lid;if(typeof l==='string'&&/^[\w-]{22}$/.test(l)&&r.p.wk){const c=await api(G,'res/'+l+'/d');if(c)try{const v=await unseal(un(r.p.wk),c);if(Array.isArray(v.items))r.p={...r.p,...v,n:r.p.n}}catch{}}
+  const sig=y=>y.t+'|'+y.u,sk='seen.'+d.path,old=load(sk,null);store(sk,r.p.items.map(sig));store('mykey.'+G.id,k);$('mine').hidden=false;
+  result(r,note,y=>old&&!old.includes(sig(y)))});
+$('open').onclick=()=>openKey($('open'),$('key').value);$('mine').onclick=()=>openKey($('mine'),load('mykey.'+G.id,''));
 $('key').onkeydown=e=>{if(e.key==='Enter')$('open').click()};
 
 // --- організатор. H: {db,id,jwk,total,b,w,ban,gone,keys} ---
@@ -227,7 +236,7 @@ $('draw').onclick=()=>busy($('draw'),$('hmsg'),async()=>{await readApps();people
   if(N!==H.total&&less!==N){less=N;throw Error(`Зараз ${N} із ${H.total}. Якщо так і треба, натисни ще раз.`)}
   let to=null;for(let t=0;t<20000&&!to;t++){const a=P.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}if(a.every((x,i)=>x!==i&&!H.ban.some(b=>b.includes(P[i].id)&&b.includes(P[x].id))))to=a}
   if(!to)throw Error('З такими заборонами розподілити неможливо. Прибери одну.');
-  const out=[];for(let i=0;i<N;i++){const k=newKey(),d=await derive(k,H),{id,at,...p}=P[to[i]];await api(H,d.path+'/d','PUT',await seal(d.raw,{g:P[i].n,p,b:H.b,w:H.w}));out.push({n:P[i].n,k,p:d.path})}
+  const out=[];for(let i=0;i<N;i++){const k=newKey(),d=await derive(k,H),{id,...p}=P[to[i]];await api(H,d.path+'/d','PUT',await seal(d.raw,{g:P[i].n,p,b:H.b,w:H.w}));out.push({n:P[i].n,k,p:d.path})}
   // пари ніде не зберігаються: лишаються тільки імена та ключі
   H.keys=out;less=0;saveH();host();await pushInfo();return'Готово. Роздай ключі.'});
 $('keys').onclick=e=>{const k=H.keys[e.target.dataset.c];if(k){copy(`${k.n}, твій ключ Таємного Санти: ${k.k}\nВідкрий сторінку і встав ключ:\n${base}#k/${H.db}/${H.id}`,null);k.c=1;saveH();keys()}};
@@ -236,6 +245,6 @@ $('backup').onclick=e=>copy('SANTAHOST.'+b64(te.encode(JSON.stringify(H))),e.tar
 $('restore').onclick=()=>{try{const h=JSON.parse(td.decode(un($('bk').value.trim().replace(/^SANTAHOST\./,''))));if(!HOST.test(h.db)||!h.jwk||!h.id)throw 0;H=h;G={db:h.db,id:h.id};saveH();store('game',G);$('bk').value='';loadDraft();host();show();sync()}catch{$('hmsg').textContent='Копію не розпізнано.'}};
 twice($('wipe'),'Точно? Керування цією грою зникне',()=>{H=null;P=[];try{localStorage.removeItem('santa.host')}catch{}host();$('hmsg').textContent=''});
 
-function boot(){route();loadDraft();if(W.sent)$('send').textContent='Оновити заявку';host();show();if(G)getInfo().catch(()=>{});if(tab==='host')sync()}
+function boot(){route();loadDraft();$('mine').hidden=!G||!load('mykey.'+G.id,'');$('send').textContent=W.sent?'Оновити вішлист':'Надіслати заявку';host();show();if(G)getInfo().catch(()=>{});if(tab==='host')sync()}
 addEventListener('hashchange',boot);boot();
 </script></body></html>
