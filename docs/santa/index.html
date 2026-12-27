@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Таємний Санта</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<meta name="description" content="Таємний Санта: впиши вішлист, отримай ключ і дізнайся, кому даруєш.">
+<meta name="description" content="Таємний Санта: впиши вішлист і дізнайся, кому даруєш.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Yeseva+One&display=swap">
 <style>
 :root{color-scheme:light;--red:#b5131f;--deep:#7d0a15;--ink:#2b0a0e;--gold:#ffd166;--line:#d9b9bc;--pink:#fbe6e7;--mut:#6d4247}
@@ -33,7 +33,7 @@ nav button{flex:1;background:none;padding:8px 4px;font-weight:500;font-size:15px
 .p code{font:500 15px ui-monospace,monospace}pre{background:var(--ink);color:#fff;border-radius:12px;padding:14px;font-size:13px;overflow:auto;max-height:220px}
 ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:12px 0}
 </style></head><body>
-<header><div class="in"><div class="t"><h1>Таємний Санта</h1><p id="sub">Впиши вішлист і чекай на свій ключ.</p></div>
+<header><div class="in"><div class="t"><h1>Таємний Санта</h1><p id="sub">Впиши вішлист, і тобі випаде людина з її побажаннями.</p></div>
 <svg viewBox="0 0 400 340" role="img" aria-label="Санта притискає палець до губ">
 <g fill="#fff" opacity=".55"><circle cx="40" cy="60" r="5"/><circle cx="90" cy="130" r="4"/><circle cx="350" cy="50" r="6"/><circle cx="372" cy="170" r="4"/><circle cx="30" cy="210" r="6"/><circle cx="120" cy="30" r="4"/></g>
 <path d="M50 340Q70 250 200 250T350 340Z" fill="#7d0a15"/>
@@ -50,7 +50,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <ellipse cx="200" cy="244" rx="9" ry="6" fill="#7d0a15"/>
 <rect x="191" y="222" width="20" height="72" rx="10" fill="#ffd166"/><path d="M174 280Q174 266 192 266H226Q244 266 244 284V312H174Z" fill="#ffd166"/><path d="M226 266Q244 266 244 284V312H226Z" fill="#e5b144"/><rect x="166" y="306" width="86" height="34" rx="10" fill="#fff"/>
 </svg></div></header>
-<nav><div class="in"><button data-t="wish">Мій вішлист</button><button data-t="key">Маю ключ</button><button data-t="host" id="tabhost">Організатор</button></div></nav>
+<nav><div class="in"><button data-t="wish">Мій вішлист</button><button data-t="key">Моя людина</button><button data-t="host" id="tabhost">Організатор</button></div></nav>
 <main class="in">
 <section id="v-none" hidden><h2>Потрібне посилання</h2><p>Відкрий сторінку за посиланням, яке надіслав організатор. У ньому захована ваша гра.</p></section>
 
@@ -62,7 +62,8 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div class="row"><button id="ago">Створити кишеню</button><button class="alt" type="button" id="aswap">Уже маю кишеню</button></div><p id="amsg" class="msg" role="status"></p></form>
 <div id="wf" hidden><div class="p"><span id="acc"></span><button id="out">Вийти</button></div>
 <details><summary>Змінити код</summary><label>Новий код<input id="pin2" maxlength="60" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label><div class="row"><button class="alt" id="repin">Зберегти новий код</button></div></details>
-<h2>Мій вішлист</h2><p id="ginfo" class="hint"></p>
+<div id="won" class="card top" hidden><b>Жеребкування відбулося!</b><p>Твоя людина вже чекає.</p><button id="wongo">Дізнатися, кому дарую</button></div>
+<h2 style="margin-top:20px">Мій вішлист</h2><p id="ginfo" class="hint"></p>
 <label>Ім’я<input id="n" maxlength="30" autocomplete="given-name"></label>
 <h3>Що мене порадує</h3><div id="items"></div>
 <div class="row"><button class="alt" id="more">Додати побажання</button></div>
@@ -72,12 +73,13 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div class="row"><button id="send">Надіслати заявку</button></div><p id="wmsg" class="msg" role="status"></p>
 <p class="hint">Додавай нове будь-коли, навіть після жеребкування: зайди у свою кишеню й натисни «Оновити вішлист». У базі все зашифровано.</p></div></section>
 
-<section id="v-key" hidden><div id="kform"><h2>Кому я дарую</h2><p>Встав ключ від організатора.</p><label>Мій ключ<input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
-<div class="row"><button id="open">Відкрити</button><button class="alt" id="mine" hidden>Показати мою людину</button></div><p class="hint">Увійди у свою кишеню на вкладці «Мій вішлист», і ключ запам’ятається для всіх твоїх пристроїв.</p><p id="kmsg" class="msg" role="status"></p></div><div id="res"></div></section>
+<section id="v-key" hidden><div id="kform"><h2>Кому я дарую</h2><p id="kstat"></p>
+<div class="row"><button id="mine" hidden>Дізнатися, кому дарую</button><button id="kgo" hidden>Увійти в кишеню</button><button class="alt" id="kcheck" hidden>Перевірити</button></div><p id="kmsg" class="msg" role="status"></p>
+<details id="kman"><summary>Організатор дав мені ключ</summary><label>Мій ключ<input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><div class="row"><button class="alt" id="open">Відкрити за ключем</button></div></details></div><div id="res"></div></section>
 
 <section id="v-host" hidden>
 <div id="h-bar" class="p" hidden><span id="hacc"></span><button id="hout">Вийти</button></div>
-<div id="h-new"><h2>Кабінет організатора</h2><p id="ready" hidden>Звідси ти збираєш заявки, жеребкуєш і роздаєш ключі.</p><div id="setup"><p>Один раз підключи безкоштовну базу Firebase, у яку друзі надсилатимуть заявки.</p>
+<div id="h-new"><h2>Кабінет організатора</h2><p id="ready" hidden>Звідси ти збираєш заявки, проводиш жеребкування.</p><div id="setup"><p>Один раз підключи безкоштовну базу Firebase, у яку друзі надсилатимуть заявки.</p>
 <ol><li>Відкрий <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, увійди через Google і створи проєкт. Analytics не потрібна.</li>
 <li>У меню відкрий <b>Databases &amp; Storage</b>, далі <b>Realtime Database</b>, натисни <b>Create Database</b>, вибери регіон і <b>locked mode</b>.</li>
 <li>На вкладці <b>Rules</b> заміни весь текст цими правилами й натисни <b>Publish</b>.<pre id="rules">{
@@ -122,7 +124,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div class="three"><label>Скільки нас<input id="total" type="number" min="3" max="50" inputmode="numeric"></label><label>Бюджет<input id="budget" maxlength="30" placeholder="напр. до $30"></label><label>Коли даруємо<input id="when" maxlength="30" placeholder="напр. 31 грудня"></label></div>
 <details><summary>Хто не має дарувати одне одному (напр. пари)</summary><div class="g" style="grid-template-columns:1fr 1fr"><select id="pa" aria-label="Перший"></select><select id="pb" aria-label="Другий"></select></div><div class="row"><button class="alt" id="addpair">Додати заборону</button></div><div id="pairs" class="row"></div></details>
 <div class="row"><button id="draw">Провести жеребкування</button></div></div>
-<div id="h-keys" hidden><h2>Роздай ключі</h2><p>Хто кому випав, тут не показано. Скопіюй повідомлення і надішли його саме цій людині в особисті.</p><div id="keys"></div>
+<div id="h-keys" hidden><h2>Жеребкування проведено</h2><p>Кожен уже може побачити свою людину у своїй кишені. Хто кому випав, тут не показано.</p><div class="row"><button id="tell">Скопіювати повідомлення для чату</button></div><p id="kold" class="hint" hidden>Людям, у яких є кнопка «Копіювати», надішли ключ в особисті: їхні заявки зроблено до оновлення сайту.</p><h3>Хто вже подивився</h3><div id="keys"></div>
 <div class="row"><button class="alt" id="again">Жеребкувати заново</button></div></div>
 <details id="rbox" hidden><summary>Хтось забув код від кишені</summary><p class="hint">Старий код перестане діяти, а вішлист залишиться. Людина побачить у кишені, що код скинуто.</p><label>Чия кишеня<select id="rwho"></select></label><div class="row"><button class="alt" id="reset">Видати новий код</button></div><p id="rmsg" class="msg" role="status"></p></details>
 <p id="hmsg" class="msg" role="status"></p>
@@ -170,7 +172,7 @@ function route(){const m=location.hash.match(/^#([gk])\/([^/]+)\/([\w-]{20})$/);
 function show(){$('tabhost').hidden=!(H&&(!G||H.id===G.id))&&tab!=='host';
   for(const t of['wish','key','host'])$('v-'+t).hidden=t!==tab||(t!=='host'&&!G);$('v-none').hidden=tab==='host'||!!G;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('manual').hidden=true}
-document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;show();if(t==='host'&&H)sync()}};
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;show();if(t==='host'&&H)sync();if(t==='key')checkGift().catch(()=>{})}};
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Скопійовано';setTimeout(()=>{if(btn.isConnected)btn.textContent=o},1800)}}catch{$('manual').hidden=false;$('mtext').value=t;$('mtext').select();$('manual').scrollIntoView()}}
 const busy=async(btn,msg,f)=>{btn.disabled=true;msg.textContent='Зачекай…';try{msg.textContent=await f()||''}catch(e){msg.textContent=e instanceof Error&&/[а-яі]/i.test(e.message)?e.message:'Не вийшло. Спробуй ще раз.'}btn.disabled=false};
 const twice=(btn,text,f)=>{const o=btn.textContent;let a=0;btn.onclick=()=>{if(!a){a=setTimeout(()=>{a=0;btn.textContent=o},4000);btn.textContent=text;return}clearTimeout(a);a=0;btn.textContent=o;f()}};
@@ -178,12 +180,12 @@ const twice=(btn,text,f)=>{const o=btn.textContent;let a=0;btn.onclick=()=>{if(!
 // --- вішлист ---
 const blank=()=>({t:'',u:'',p:'',d:'',s:false});
 let W;const dk=()=>'draft.'+(G?.id||'x');
-function loadDraft(){W=load(dk(),null)||{id:b64(rand(12)),n:'',items:[blank()],cl:'',sh:'',lv:'',no:'',sent:0};if(!W.lid){W.lid=b64(rand(16));W.wk=b64(rand(32))}W.k??=load('mykey.'+G?.id,'');A=G?load(ak(),null):null;fill()}
-function fill(){for(const k of['n','cl','sh','lv','no'])$(k).value=W[k];$('send').textContent=W.sent?'Оновити вішлист':'Надіслати заявку';$('mine').hidden=!W.k;$('wmsg').textContent='';dirty();items()}
+function loadDraft(){W=load(dk(),null)||{id:b64(rand(12)),n:'',items:[blank()],cl:'',sh:'',lv:'',no:'',sent:0};if(!W.lid){W.lid=b64(rand(16));W.wk=b64(rand(32))}W.k??=load('mykey.'+G?.id,'');drawn=false;A=G?load(ak(),null):null;fill()}
+function fill(){W.gk??=b64(rand(32));if(W.k)W.op??=W.k;stat();for(const k of['n','cl','sh','lv','no'])$(k).value=W[k];$('send').textContent=W.sent?'Оновити вішлист':'Надіслати заявку';$('wmsg').textContent='';dirty();items()}
 const local=()=>store(dk(),W),keep=()=>{W.ts=Date.now();if(W.sent)W.dirty=1;local();dirty();later()};
 const dirty=()=>{if(W.sent&&W.dirty)$('wmsg').textContent='Є нові зміни. Натисни «Оновити вішлист», щоб їх побачив твій Санта.'};
 // --- кишеня: логін і код дають адресу запису та ключ шифру, сам код нікуди не надсилається ---
-let A=null,timer=0,chain=Promise.resolve(),mode='new';const ak=()=>'acc.'+G?.id;
+let A=null,drawn=false,timer=0,chain=Promise.resolve(),mode='new';const ak=()=>'acc.'+G?.id;
 const low=l=>l.trim().toLowerCase().replace(/\s+/g,' '),accKey=async(l,c)=>{const d=await kdf('acc\n'+l+'\n'+c,G);return{l,path:d.path,raw:b64(d.raw)}};
 const mark=async l=>'res/'+b64((await C.digest('SHA-256',te.encode(G.id+'\nlogin\n'+l))).slice(0,16))+'/o';
 const put=(a=A)=>chain=chain.catch(()=>{}).then(async()=>api(G,a.path+'/d','PUT',await seal(un(a.raw),W)));
@@ -194,7 +196,15 @@ function later(){if(!A)return;clearTimeout(timer);timer=setTimeout(()=>{timer=0;
 const flush=async()=>{clearTimeout(timer);timer=0;await put()};
 async function pull(){if(!A)return;const g=G,a=A,x=await api(g,a.path+'/d');if(a!==A)return;if(!x){A=null;store(ak(),null);account();throw Error('Код змінено на іншому пристрої. Увійди ще раз.')}
   const w=await unseal(un(a.raw),x);if((w.ts||0)>(W.ts||0)){W=w;local();fill()}else if((w.ts||0)<(W.ts||0))later()}
-function account(){$('auth').hidden=!!A;$('wf').hidden=!A;if(A)$('acc').innerHTML='Кишеня: '+esc(A.l)+(W.rs?`<small>Організатор видав новий код ${when(W.rs)}. Можеш змінити його на свій.</small>`:'');$('mine').hidden=!W?.k}
+// Результат приходить у кишеню сам. Його адресу й шифр дає W.gk: його знають лише сама людина й браузер організатора.
+const giftPath=async(g,gk)=>'res/'+b64((await C.digest('SHA-256',te.encode(g.id+'\ngift\n'+gk))).slice(0,16));
+async function checkGift(){if(!A||!G)return;const a=A,w=W,x=await api(G,await giftPath(G,w.gk)+'/d');if(a!==A||w!==W)return;
+  const k=x?(await unseal(un(w.gk),x)).k.replace(/-/g,''):'';if(k&&k!==W.k||!k&&W.auto){W.k=k;W.auto=k?1:0;W.ts=Date.now();$('res').innerHTML='';$('kform').hidden=false;local();later()}drawn=!!k;stat()}
+function stat(){const has=!!W?.k;$('mine').hidden=!has;$('kgo').hidden=!!A||has;$('kcheck').hidden=!A||has;$('won').hidden=!A||!has||W.op===W.k;
+  $('kstat').textContent=has?(W.op===W.k?'Твоя людина записана в кишені. Її вішлист може оновлюватися, заглядай.':'Жеребкування відбулося! Відкривай, коли поруч нікого немає.'):!A?'Увійди у свою кишеню, і після жеребкування твоя людина з’явиться тут.':W.sent?'Жеребкування ще не було. Щойно організатор його проведе, твоя людина з’явиться тут.':'Спершу надішли заявку на вкладці «Мій вішлист».'}
+const goTab=t=>{tab=t;show();scrollTo(0,0)};
+$('kgo').onclick=()=>{setMode('in');goTab('wish')};$('wongo').onclick=()=>{goTab('key');$('mine').click()};
+function account(){stat();$('auth').hidden=!!A;$('wf').hidden=!A;if(A)$('acc').innerHTML='Кишеня: '+esc(A.l)+(W.rs?`<small>Організатор видав новий код ${when(W.rs)}. Можеш змінити його на свій.</small>`:'');}
 function setMode(m){mode=m;const n=m==='new';$('ah').textContent=n?'Створи свою кишеню':'Увійди у свою кишеню';$('ago').textContent=n?'Створити кишеню':'Увійти';$('aswap').textContent=n?'Уже маю кишеню':'Створити нову';$('ahint').hidden=!n;$('pin').type=n?'text':'password';$('pin').autocomplete=n?'new-password':'current-password';$('amsg').textContent=''}
 $('aswap').onclick=()=>setMode(mode==='new'?'in':'new');
 $('auth').onsubmit=e=>{e.preventDefault();busy($('ago'),$('amsg'),async()=>{const l=low($('login').value),c=$('pin').value.trim();
@@ -202,11 +212,11 @@ $('auth').onsubmit=e=>{e.preventDefault();busy($('ago'),$('amsg'),async()=>{cons
   const m=await mark(l),taken=await api(G,m),a=await accKey(l,c);
   if(mode==='new'){if(taken)throw Error('Такий логін уже є. Вибери інший або натисни «Уже маю кишеню».');if(c.toLowerCase()===l)throw Error('Код не має збігатися з логіном.');W.ts=Date.now();await putRec(G,W.id,a);await put(a);await api(G,m,'PUT',Date.now())}
   else{if(!taken)throw Error('Такого логіна немає. Перевір, як він пишеться.');const x=await api(G,a.path+'/d');if(!x)throw Error('Код не підходить.');W=await unseal(un(a.raw),x)}
-  A=a;store(ak(),A);local();fill();$('pin').value='';account()})};
+  A=a;store(ak(),A);local();fill();$('pin').value='';account();checkGift().catch(()=>{})})};
 $('out').onclick=()=>busy($('out'),$('wmsg'),async()=>{await flush();try{localStorage.removeItem('santa.'+dk());localStorage.removeItem('santa.'+ak())}catch{}A=null;$('res').innerHTML='';$('kform').hidden=false;$('login').value='';loadDraft();setMode('in');account()});
 $('repin').onclick=()=>busy($('repin'),$('wmsg'),async()=>{const c=$('pin2').value.trim();if(c.length<6||c.toLowerCase()===A.l)throw Error('Новий код має бути від 6 знаків і не збігатися з логіном.');
   const o=A,a=await accKey(A.l,c);if(a.path===o.path)throw Error('Це той самий код.');W.rs=0;await putRec(G,W.id,a);await put(a);A=a;store(ak(),A);local();account();await api(G,o.path+'/d','DELETE');$('pin2').value='';return'Код змінено.'});
-addEventListener('visibilitychange',()=>{if(document.hidden){if(timer&&A)flush().catch(()=>{})}else if(A&&!timer)pull().catch(()=>{})});
+addEventListener('visibilitychange',()=>{if(document.hidden){if(timer&&A)flush().catch(()=>{})}else if(A&&!timer)pull().then(checkGift).catch(()=>{})});
 function items(){$('items').innerHTML=W.items.map((x,i)=>`<div class="item ${x.s?'top':''}" data-i="${i}"><input data-k="t" maxlength="120" value="${esc(x.t)}" placeholder="Що саме, напр. настільна гра" aria-label="Побажання ${i+1}"><div class="g"><input data-k="u" maxlength="400" inputmode="url" value="${esc(x.u)}" placeholder="Посилання" aria-label="Посилання"><input data-k="p" maxlength="20" value="${esc(x.p)}" placeholder="Ціна" aria-label="Ціна"></div><input data-k="d" maxlength="200" value="${esc(x.d)}" placeholder="Колір, розмір, модель" aria-label="Деталі"><div class="acts"><button class="alt" data-a="s" aria-pressed="${x.s}">Дуже хочу</button><button class="alt" data-a="x" aria-label="Прибрати побажання ${i+1}">Прибрати</button></div></div>`).join('')}
 $('items').oninput=e=>{W.items[e.target.closest('.item').dataset.i][e.target.dataset.k]=e.target.value;keep()};
 // список із кількох рядків розкладається на окремі побажання
@@ -218,11 +228,11 @@ $('send').onclick=()=>busy($('send'),$('wmsg'),async()=>{const n=W.n.trim(),it=W
   if(!n){$('n').focus();throw Error('Впиши ім’я.')}if(!it.length&&!W.lv.trim())throw Error('Додай хоча б одне побажання.');
   const pub=await getPub(G);
   await getInfo();if(info.closed&&!W.live)throw Error('Жеребкування вже відбулося. Якщо ти вже маєш іншу кишеню, увійди в неї.');
-  const a={id:W.id,at:Date.now(),n,items:it,cl:W.cl.trim(),sh:W.sh.trim(),lv:W.lv.trim(),no:W.no.trim()};
+  const a={at:Date.now(),n,items:it,cl:W.cl.trim(),sh:W.sh.trim(),lv:W.lv.trim(),no:W.no.trim()};
   // Жива копія вішлиста: її адресу й ключ знає лише той, кому випала ця людина (через свій результат).
   await api(G,'res/'+W.lid+'/d','PUT',await seal(un(W.wk),a));
-  if(!info.closed)await api(G,'apps','POST',await sealApp(pub,{...a,lid:W.lid,wk:W.wk}));
-  W.sent=W.live=1;W.dirty=0;W.ts=Date.now();local();await flush();$('send').textContent='Оновити вішлист';return info.closed?'Вішлист оновлено. Твій Санта побачить зміни, коли відкриє свій ключ.':'Заявку надіслано. Чекай на ключ від організатора.'});
+  if(!info.closed)await api(G,'apps','POST',await sealApp(pub,{...a,id:W.id,lid:W.lid,wk:W.wk,gk:W.gk}));
+  W.sent=W.live=1;W.dirty=0;stat();W.ts=Date.now();local();await flush();$('send').textContent='Оновити вішлист';return info.closed?'Вішлист оновлено. Твій Санта побачить зміни, коли зайде у свою кишеню.':'Заявку надіслано. Після жеребкування твоя людина з’явиться тут, у кишені.'});
 async function getInfo(){try{info=JSON.parse(await api(G,'info')||'{}')||{}}catch(e){if(!(e instanceof SyntaxError))throw e;info={}}$('ginfo').textContent=[info.b&&'Бюджет: '+info.b,info.w&&'Коли: '+info.w].filter(Boolean).join('. ')}
 
 // --- ключ ---
@@ -233,15 +243,16 @@ function result(r,note,fresh){const p=r.p,it=[...(p.items||[])].sort((a,b)=>b.s-
   $('again2').onclick=()=>{$('close').click();openKey($('mine'),r.key)};
   $('close').onclick=()=>{$('res').innerHTML='';$('kform').hidden=false}}
 const openKey=(btn,val)=>busy(btn,$('kmsg'),async()=>{const k=normKey(val);if(!k)throw Error('Ключ має 16 знаків: чотири групи по чотири.');
-  const d=await derive(k,G),x=await api(G,d.path);if(!x?.d)throw Error('Такого ключа немає. Перевір знаки або попроси новий.');
+  const d=await derive(k,G),x=await api(G,d.path);if(!x?.d)throw Error('Такого ключа немає. Можливо, організатор жеребкує заново.');
   const r=await unseal(d.raw,x.d),mine=load('opened',[]);let note='';
-  if(x.o&&!mine.includes(d.path)&&W.k!==k)note='Цей ключ уже відкривали на іншому пристрої: '+when(x.o)+'.';
+  if(x.o&&!mine.includes(d.path)&&W.op!==k)note='Цей результат уже відкривали на іншому пристрої: '+when(x.o)+'.';
   if(!x.o)api(G,d.path+'/o','PUT',Date.now()).catch(()=>{});
   if(!mine.includes(d.path))store('opened',[...mine,d.path]);$('key').value='';
   const l=r.p.lid;if(typeof l==='string'&&/^[\w-]{22}$/.test(l)&&r.p.wk){const c=await api(G,'res/'+l+'/d');if(c)try{const v=await unseal(un(r.p.wk),c);if(Array.isArray(v.items))r.p={...r.p,...v,n:r.p.n}}catch{}}
-  const sig=y=>y.t+'|'+y.u,sk='seen.'+d.path,old=load(sk,null);store(sk,r.p.items.map(sig));if(W.k!==k&&(!W.k||low(r.g)===low(W.n))){W.k=k;W.ts=Date.now();local();later()}$('mine').hidden=!W.k;
+  const sig=y=>y.t+'|'+y.u,sk='seen.'+d.path,old=load(sk,null);store(sk,r.p.items.map(sig));if(W.k!==k&&(!W.k||low(r.g)===low(W.n)))W.k=k;if(W.k===k&&W.op!==k){W.op=k;W.ts=Date.now();local();later()}stat();
   r.key=k;result(r,note,y=>old&&!old.includes(sig(y)))});
-$('open').onclick=()=>openKey($('open'),$('key').value);$('mine').onclick=()=>openKey($('mine'),W.k);
+$('open').onclick=()=>openKey($('open'),$('key').value);$('mine').onclick=async()=>{await checkGift().catch(()=>{});if(W.k)openKey($('mine'),W.k)};
+$('kcheck').onclick=()=>busy($('kcheck'),$('kmsg'),async()=>{await checkGift();return W.k?'':'Поки що нічого нового.'});
 $('key').onkeydown=e=>{if(e.key==='Enter')$('open').click()};
 
 // --- організатор. H: {db,id,jwk,total,b,w,ban,gone,keys} ---
@@ -281,7 +292,7 @@ function people(){$('count').textContent=`Заявок: ${P.length} із ${H.tot
   $('people').innerHTML=P.map(p=>`<div class="p"><span>${esc(p.n)}<small>Побажань: ${p.items.length}</small></span><button data-d="${esc(p.id)}" aria-label="Прибрати: ${esc(p.n)}">×</button></div>`).join('')||'<p>Поки порожньо. Надішли запрошення друзям і заповни свій вішлист теж.</p>';
   const o=P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');for(const s of[$('pa'),$('pb')]){const v=s.value;s.innerHTML=o;if(P.some(p=>p.id===v))s.value=v}
   const nm=id=>P.find(p=>p.id===id)?.n||'(немає)';$('pairs').innerHTML=H.ban.map(([a,b],i)=>`<button class="alt" data-b="${i}">${esc(nm(a))} і ${esc(nm(b))}: прибрати</button>`).join('')}
-function keys(){$('keys').innerHTML=(H.keys||[]).map((k,i)=>`<div class="p"><span>${esc(k.n)}<small><code>${k.k}</code><br>${k.o?'Ключ відкрито':k.c?'Скопійовано':'Ще не надіслано'}</small></span><button data-c="${i}">Копіювати</button></div>`).join('')}
+function keys(){const K=H.keys||[];$('kold').hidden=!K.some(k=>k.k);$('keys').innerHTML=K.map((k,i)=>`<div class="p"><span>${esc(k.n)}<small>${k.k?`<code>${k.k}</code><br>`:''}${k.o?'Результат відкрито':k.c?'Ключ скопійовано':'Ще не відкрито'}</small></span>${k.k?`<button data-c="${i}">Копіювати</button>`:''}</div>`).join('')}
 async function readApps(){const all=await api(H,'apps')||{},m=new Map;for(const s of Object.values(all)){let a;try{a=await openApp(H.jwk,s)}catch{continue}
   if(typeof a?.id!=='string'||typeof a.n!=='string'||!Array.isArray(a.items)||H.gone.includes(a.id+'@'+a.at))continue;if(!m.has(a.id)||m.get(a.id).at<a.at)m.set(a.id,a)}
   P=[...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'uk'))}
@@ -308,15 +319,16 @@ $('draw').onclick=()=>busy($('draw'),$('hmsg'),async()=>{await hpull();if(!H)ret
   if(N!==H.total&&less!==N){less=N;throw Error(`Зараз ${N} із ${H.total}. Якщо так і треба, натисни ще раз.`)}
   let to=null;for(let t=0;t<20000&&!to;t++){const a=P.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}if(a.every((x,i)=>x!==i&&!H.ban.some(b=>b.includes(P[i].id)&&b.includes(P[x].id))))to=a}
   if(!to)throw Error('З такими заборонами розподілити неможливо. Прибери одну.');
-  const out=[];for(let i=0;i<N;i++){const k=newKey(),d=await derive(k,H),{id,...p}=P[to[i]];await api(H,d.path+'/d','PUT',await seal(d.raw,{g:P[i].n,p,b:H.b,w:H.w}));out.push({n:P[i].n,k,p:d.path})}
-  // пари ніде не зберігаються: лишаються тільки імена та ключі
-  H.keys=out;less=0;saveH();await hflush();host();await pushInfo();return'Готово. Роздай ключі.'});
+  const out=[];for(let i=0;i<N;i++){const k=newKey(),d=await derive(k,H),{id,gk,...p}=P[to[i]],mine=P[i].gk;await api(H,d.path+'/d','PUT',await seal(d.raw,{g:P[i].n,p,b:H.b,w:H.w}));if(typeof mine==='string'){const g=await giftPath(H,mine);await api(H,g+'/d','PUT',await seal(un(mine),{k}));out.push({n:P[i].n,p:d.path,g})}else out.push({n:P[i].n,k,p:d.path})}
+  // пари ніде не зберігаються: ключі йдуть прямо в кишені, тут лишаються тільки імена
+  H.keys=out;less=0;saveH();await hflush();host();await pushInfo();return'Готово. Напиши друзям, що можна дивитися.'});
+$('tell').onclick=e=>copy(`Жеребкування Таємного Санти відбулося! Заходь у свою кишеню і дивись, кому даруєш:\n${base}#k/${H.db}/${H.id}`,e.target);
 $('keys').onclick=e=>{const k=H.keys[e.target.dataset.c];if(k){copy(`${k.n}, твій ключ Таємного Санти: ${k.k}\nВідкрий сторінку і встав ключ:\n${base}#k/${H.db}/${H.id}`,null);k.c=1;saveH();keys()}};
-twice($('again'),'Точно? Старі ключі перестануть діяти',()=>busy($('again'),$('hmsg'),async()=>{for(const k of H.keys){await api(H,k.p+'/d','DELETE');await api(H,k.p+'/o','DELETE')}H.keys=null;saveH();await hflush();await pushInfo();await readApps();host();return'Старі ключі видалено.'}));
+twice($('again'),'Точно? Усім випадуть нові люди',()=>busy($('again'),$('hmsg'),async()=>{for(const k of H.keys){await api(H,k.p+'/d','DELETE');await api(H,k.p+'/o','DELETE');if(k.g)await api(H,k.g+'/d','DELETE')}H.keys=null;saveH();await hflush();await pushInfo();await readApps();host();return'Старі пари скасовано.'}));
 $('backup').onclick=e=>copy('SANTAHOST.'+b64(te.encode(JSON.stringify(H))),e.target);
 $('restore').onclick=()=>{try{const h=JSON.parse(td.decode(un($('bk').value.trim().replace(/^SANTAHOST\./,''))));if(!HOST.test(h.db)||!h.jwk||!h.id)throw 0;H=h;saveH();$('bk').value='';enter();sync()}catch{$('hmsg').textContent='Копію не розпізнано.'}};
 twice($('wipe'),'Точно? Поточна гра й заявки зникнуть',()=>busy($('wipe'),$('hmsg'),async()=>{const h=await newGame(H.db);h.total=H.total;H=h;P=[];saveH();await hflush();enter();people();return'Нову гру створено. Надішли друзям нове запрошення.'}));
 
-function boot(){route();loadDraft();account();if(A){$('wf').inert=true;pull().catch(e=>{(A?$('wmsg'):$('amsg')).textContent=e.message||''}).finally(()=>$('wf').inert=false)}host();show();if(G)getInfo().catch(()=>{});if(HA)hpull().then(()=>{if(tab==='host')sync()}).catch(e=>$('hamsg').textContent=e.message||'');else if(tab==='host')sync()}
+function boot(){route();loadDraft();account();if(A){$('wf').inert=true;pull().then(checkGift).catch(e=>{(A?$('wmsg'):$('amsg')).textContent=e.message||''}).finally(()=>$('wf').inert=false)}host();show();if(G)getInfo().catch(()=>{});if(HA)hpull().then(()=>{if(tab==='host')sync()}).catch(e=>$('hamsg').textContent=e.message||'');else if(tab==='host')sync()}
 addEventListener('hashchange',boot);boot();
 </script></body></html>
