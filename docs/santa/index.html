@@ -67,7 +67,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div id="wf" hidden><div class="p"><span id="acc"></span><button id="out">Вийти</button></div>
 <div class="card" id="me"><label style="margin-top:0">Ваше ім’я<input id="n" maxlength="30" autocomplete="given-name"></label>
 <label>Псевдонім для Санти (необов’язково)<input id="nk" maxlength="30" autocomplete="off" placeholder="Прізвисько чи будь-що інше"></label>
-<p class="hint">Якщо впишеш псевдонім, Санта побачить лише його й підпише ним подарунок. На зустрічі шукай пакунок зі своїм псевдонімом. Організатор псевдоніма не бачить.</p>
+<p class="hint">Якщо впишеш псевдонім, Санта побачить лише його й підпише ним подарунок. На зустрічі шукай пакунок зі своїм псевдонімом. Організатор може відкрити псевдоніми лише в крайньому разі.</p>
 <div class="row"><button id="nsave">Оновити</button></div><p id="nmsg" class="msg" role="status"></p></div>
 <details><summary>Змінити код</summary><label>Новий код<input id="pin2" maxlength="60" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label><div class="row"><button class="alt" id="repin">Зберегти новий код</button></div></details>
 <div id="won" class="card top" hidden><b>Жеребкування відбулося!</b><p>Твоя людина вже чекає.</p><button id="wongo">Дізнатися, кому дарую</button></div>
@@ -134,6 +134,7 @@ ol{padding-inline-start:22px}li{margin:8px 0}details{margin-top:14px}summary{cur
 <div class="row"><button id="draw">Провести жеребкування</button></div></div>
 <div id="h-keys" hidden><h2>Жеребкування проведено</h2><p>Кожен уже може побачити свою людину у своїй кишені. Хто кому випав, тут не показано.</p><div class="row"><button id="tell">Скопіювати повідомлення для чату</button></div><p id="kold" class="hint" hidden>Людям, у яких є кнопка «Копіювати», надішли ключ в особисті: їхні заявки зроблено до оновлення сайту.</p><h3>Хто вже подивився</h3><div id="keys"></div>
 <div class="row"><button class="alt" id="again">Жеребкувати заново</button></div></div>
+<details id="nbox" hidden><summary>Псевдоніми (на крайній випадок)</summary><p class="hint">Якщо подарунок загубив господаря, тут видно, чий це псевдонім. Ти теж граєш, тому без потреби краще не дивитися.</p><div class="row"><button class="alt" id="nshow">Показати псевдоніми</button><button class="alt" id="nhide" hidden>Сховати</button></div><p id="nerr" class="msg" role="status"></p><div id="nlist"></div></details>
 <details id="rbox" hidden><summary>Хтось забув код від кишені</summary><p class="hint">Старий код перестане діяти, а вішлист залишиться. Людина побачить у кишені, що код скинуто.</p><label>Чия кишеня<select id="rwho"></select></label><div class="row"><button class="alt" id="reset">Видати новий код</button></div><p id="rmsg" class="msg" role="status"></p></details>
 <p id="hmsg" class="msg" role="status"></p>
 <div id="h-foot" hidden><details><summary>Код, резервна копія і нова гра</summary><div id="hrep"><label>Новий код організатора<input id="hpin2" maxlength="60" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label><div class="row"><button class="alt" id="hrepin">Зберегти новий код</button></div></div><p class="hint">Резервна копія врятує гру, якщо забудеш код. Нікому її не надсилай.</p><div class="row"><button class="alt" id="backup">Скопіювати резервну копію</button><button class="alt" id="wipe">Почати нову гру</button></div></details></div></section>
@@ -292,7 +293,7 @@ const hflush=async()=>{clearTimeout(ht);ht=0;if(HA&&H)await hput()};
 function saveH(){const j=H?body(H):'';if(H&&j!==last){H.ts=Date.now();if(HA){clearTimeout(ht);ht=setTimeout(()=>{ht=0;hput().catch(()=>{})},800)}}last=j;store('host',H)}
 async function hpull(){if(!HA)return;const a=HA,x=await api(OG(a.db),a.path+'/d');if(a!==HA)return;if(!x){hdrop();throw Error('Код організатора змінено на іншому пристрої. Увійди ще раз.')}
   const h=await unseal(un(a.raw),x);if(!H||(h.ts||0)>(H.ts||0)){H=h;last=body(H);store('host',H);enter()}else if((h.ts||0)<(H.ts||0))await hflush()}
-function hdrop(){clearTimeout(ht);ht=0;H=HA=null;P=[];last='';for(const k of['host','hacc'])try{localStorage.removeItem('santa.'+k)}catch{}hmodeSet('in');host();show()}
+function hdrop(){$('nbox').open=false;clearTimeout(ht);ht=0;H=HA=null;P=[];last='';for(const k of['host','hacc'])try{localStorage.removeItem('santa.'+k)}catch{}hmodeSet('in');host();show()}
 function enter(){const same=G?.id===H.id&&G?.db===H.db;G={db:H.db,id:H.id};store('game',G);if(!same){loadDraft();account()}host();show()}
 async function newGame(db){const k=await C.generateKey(EC,true,['deriveBits']),pub=await C.exportKey('raw',k.publicKey),h={db,id:await gid(pub),jwk:await C.exportKey('jwk',k.privateKey),total:7,b:'',w:'',ban:[],gone:[],keys:null};
   await api(h,'pub','PUT',b64(pub));return h}
@@ -314,7 +315,7 @@ $('hrepin').onclick=()=>busy($('hrepin'),$('hmsg'),async()=>{const c=$('hpin2').
   const o=HA,a=await hkey(o.db,o.l,c);if(a.path===o.path)throw Error('Це той самий код.');await hput(a);HA=a;store('hacc',HA);await api(OG(o.db),o.path+'/d','DELETE');$('hpin2').value='';return'Код організатора змінено.'});
 addEventListener('visibilitychange',()=>{if(!HA)return;if(document.hidden){if(ht)hflush().catch(()=>{})}else if(!ht)hpull().catch(()=>{})});
 const pushInfo=()=>api(H,'info','PUT',JSON.stringify({b:H.b,w:H.w,closed:!!H.keys}));
-function host(){$('h-new').hidden=$('h-rest').hidden=!!H;$('hauth').hidden=!!HA;$('h-bar').hidden=!HA;$('hrep').hidden=!HA;if(HA)$('hacc').textContent='Організатор: '+HA.l;if(!HA)hmodeSet(hmode);$('h-foot').hidden=$('rbox').hidden=!H;$('h-collect').hidden=!H||!!H.keys;$('h-keys').hidden=!H?.keys;if(!H)return;
+function host(){$('h-new').hidden=$('h-rest').hidden=!!H;$('hauth').hidden=!!HA;$('h-bar').hidden=!HA;$('hrep').hidden=!HA;if(HA)$('hacc').textContent='Організатор: '+HA.l;if(!HA)hmodeSet(hmode);$('h-foot').hidden=$('rbox').hidden=$('nbox').hidden=!H;$('h-collect').hidden=!H||!!H.keys;$('h-keys').hidden=!H?.keys;if(!H)return;
   $('total').value=H.total;$('budget').value=H.b;$('when').value=H.w;people();keys()}
 const nick=p=>typeof p.nk==='string'?p.nk:'',shown=p=>nick(p)||p.n;
 function people(){$('count').textContent=`Заявок: ${P.length} із ${H.total}`;
@@ -328,6 +329,10 @@ async function readApps(){const all=await api(H,'apps')||{},m=new Map;for(const 
 async function sync(quiet){if(!H)return;try{if(H.keys)for(const k of H.keys){if(!k.o)k.o=!!await api(H,k.p+'/o')}else await readApps();saveH();if(!quiet)$('hmsg').textContent='';H.keys?keys():people()}catch(e){if(!quiet)$('hmsg').textContent=e.message}}
 setInterval(()=>{if(tab==='host'&&H&&!document.hidden&&!$('v-host').contains(document.activeElement?.closest('select')))sync(true)},20000);
 $('crules').onclick=e=>copy($('rules').textContent,e.target);
+const nclose=()=>{$('nlist').innerHTML='';$('nhide').hidden=true;$('nshow').hidden=false};
+$('nhide').onclick=nclose;$('nbox').ontoggle=()=>{if(!$('nbox').open)nclose()};
+twice($('nshow'),'Точно показати?',()=>busy($('nshow'),$('nerr'),async()=>{await readApps();const L=P.filter(p=>nick(p));if(!L.length)return'Псевдонімів ніхто не вписав.';
+  $('nlist').innerHTML=L.map(p=>`<div class="p"><span>${esc(nick(p))}<small>Це ${esc(p.n)}</small></span></div>`).join('');$('nhide').hidden=false;$('nshow').hidden=true}));
 $('rbox').ontoggle=async()=>{if(!$('rbox').open)return;try{await readApps();$('rwho').innerHTML=P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');$('rmsg').textContent=P.length?'':'Заявок ще немає.'}catch(e){$('rmsg').textContent=e.message}};
 $('reset').onclick=()=>busy($('reset'),$('rmsg'),async()=>{const id=$('rwho').value,p=P.find(p=>p.id===id);if(!p)throw Error('Вибери людину.');
   const x=await api(H,await recPath(H,id));if(!x)throw Error('Кишеню не знайдено.');const o=await openApp(H.jwk,x),c=await api(H,o.path+'/d');if(!c)throw Error('Кишеню не знайдено.');
